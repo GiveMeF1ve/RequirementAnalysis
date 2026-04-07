@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><project name="Untitled Gantt Project" company="" webLink="http://" view-date="2026-03-24" view-index="0" gantt-divider-location="702" resource-divider-location="300" version="3.3.3316" locale="zh_CN_#Hans">
+    <description/>
+    <view zooming-state="default:1" id="gantt-chart">
+        <field id="tpd15" name="备注" width="20" order="0"/>
+        <field id="tpd3" name="名称" width="210" order="1"/>
+        <field id="tpd4" name="开始日期" width="97" order="2"/>
+        <field id="tpd9" name="前置任务" width="105" order="3"/>
+        <field id="tpd8" name="协调者" width="134" order="4"/>
+        <field id="tpd10" name="序号" width="43" order="0"/>
+        <field id="tpd13" name="资源" width="97" order="5"/>
+        <option id="taskLabelUp" value="name"/>
+        <option id="taskLabelDown" value="coordinator"/>
+        <option id="filter.completedTasks" value="false"/>
+        <option id="filter.dueTodayTasks" value="false"/>
+        <option id="filter.overdueTasks" value="false"/>
+        <option id="filter.inProgressTodayTasks" value="false"/>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="名称" width="202" order="0"/>
+        <field id="1" name="默认角色" width="77" order="1"/>
+    </view>
+    <!-- -->
+    <calendars>
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+        </taskproperties>
+        <task id="0" uid="8fcb1df2b9b4481aa9908d6e19278fc8" name="项目启动会 &amp; 需求工程Kick-off" meeting="false" start="2026-03-20" duration="1" complete="0" expand="true">
+            <depend id="2" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="1" uid="8cbb000663d64da3b433e3f7a8914be8" name="熟悉项目背景与干系人清单" meeting="false" start="2026-03-20" duration="1" complete="0" expand="true"/>
+        <task id="2" uid="f5a7d09350074af3badb5d31342dcccf" name="制定详细调研计划初稿" meeting="false" start="2026-03-23" duration="1" complete="0" expand="true"/>
+        <task id="3" uid="8f25d6c818ee407e8f6161076fa00c1e" name="设计师生访谈提纲框架" meeting="false" start="2026-03-23" duration="1" complete="0" expand="true">
+            <depend id="4" type="2" difference="0" hardness="Strong"/>
+            <depend id="6" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="4" uid="c2ecc669026e4e2fa3cc8a368dd564c8" name="设计师生问卷初稿" meeting="false" start="2026-03-24" duration="1" complete="0" expand="true">
+            <depend id="6" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="5" uid="df93e93226b840819c85a8578be312bb" name="设计校方部门对接提纲" meeting="false" start="2026-03-24" duration="1" complete="0" expand="true">
+            <depend id="6" type="2" difference="0" hardness="Strong"/>
+            <depend id="8" type="2" difference="1" hardness="Strong"/>
+        </task>
+        <task id="6" uid="a9bf595a912c4f169282ca17737ee3e2" name="内部评审并定稿所有调研工具" meeting="false" start="2026-03-25" duration="1" complete="0" expand="true">
+            <depend id="9" type="2" difference="1" hardness="Strong"/>
+            <depend id="12" type="2" difference="1" hardness="Strong"/>
+        </task>
+        <task id="7" uid="9630f4992dba40d58f8d0710c9631336" name="创建Git配置库与工作空间" meeting="false" start="2026-03-25" duration="1" complete="0" expand="true"/>
+        <task id="8" uid="681d2539bc764cab980b9b5c57f59ace" name="预约校方部门及师生访谈时间" meeting="false" start="2026-03-26" duration="1" complete="0" expand="true"/>
+        <task id="9" uid="c67f65b305dd454397672282f633a096" name="RE01: 调研计划制定 (终稿)" meeting="false" start="2026-03-27" duration="1" complete="0" expand="true"/>
+        <task id="12" uid="d1666457d3d34f9ba339e7f06ce82a9c" name="RE02: 调研工具准备 (终稿)" meeting="false" start="2026-03-27" duration="1" complete="0" expand="true">
+            <depend id="13" type="2" difference="0" hardness="Strong"/>
+            <depend id="14" type="2" difference="0" hardness="Strong"/>
+            <depend id="16" type="2" difference="1" hardness="Strong"/>
+            <depend id="17" type="2" difference="1" hardness="Strong"/>
+            <depend id="18" type="2" difference="1" hardness="Strong"/>
+            <depend id="19" type="2" difference="2" hardness="Strong"/>
+            <depend id="20" type="2" difference="3" hardness="Strong"/>
+            <depend id="21" type="2" difference="4" hardness="Strong"/>
+        </task>
+        <task id="13" uid="b86ee4bcb6b64688a5ce372b6496f2b0" name="RE03a: 实地调研-师生访谈 (学生组1)" meeting="false" start="2026-03-30" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="14" uid="991a68cb4bc24d2e850d189e08621825" name="RE03b: 实地调研-师生访谈 (教师组1)" meeting="false" start="2026-03-30" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="16" uid="b04fece2f0b04d498494df878de3912b" name="RE03c: 实地调研-师生访谈 (学生组2)" meeting="false" start="2026-03-31" duration="1" complete="0" expand="true"/>
+        <task id="17" uid="9ff0d08d7be04e759f0d74bc5f33bc0e" name="RE03d: 实地调研-师生访谈 (教师组2)" meeting="false" start="2026-03-31" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="18" uid="08bf0fed004a45e0ac15a7e9c2dc1054" name="RE03e: 实地调研-问卷发放 (线上)" meeting="false" start="2026-03-31" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+            <depend id="23" type="2" difference="3" hardness="Strong"/>
+        </task>
+        <task id="19" uid="c88e5378182e4bf2ab2e24febd21b51f" name="RE03f: 实地调研-校方对接 (信息中心)" meeting="false" start="2026-04-01" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="20" uid="f0ad26bb430e4ab1bb930a9f0613315c" name="RE03g: 实地调研-校方对接 (教务处)" meeting="false" start="2026-04-02" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="21" uid="3104b7a143b7466cbfa43e2bf60e34a9" name="RE03h: 实地调研-校方对接 (学工部)" meeting="false" start="2026-04-03" duration="1" complete="0" expand="true">
+            <depend id="22" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="22" uid="668347d8ae784b27aea0de0158bb70ea" name="RE03h: 实地调研-校方对接 (学工部)" meeting="false" start="2026-04-06" duration="1" complete="0" expand="true"/>
+        <task id="23" uid="942974039a4e42788a7c89323e6fb353" name="RE04b: 需求收集-问卷数据统计" meeting="false" start="2026-04-06" duration="1" complete="0" expand="true">
+            <depend id="24" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="24" uid="a280a59a2cf64e2886473ad671a96250" name="RE04c: 需求梳理-形成初步需求清单" meeting="true" start="2026-04-07" duration="0" complete="0" expand="true">
+            <depend id="25" type="2" difference="1" hardness="Strong"/>
+            <depend id="26" type="2" difference="1" hardness="Strong"/>
+        </task>
+        <task id="25" uid="447e3f749a5a40f09978f2d1a8658b55" name="RE05a: 需求深度分析-必要性与可行性" meeting="false" start="2026-04-08" duration="1" complete="0" expand="true"/>
+        <task id="26" uid="1c78cff4dc994cb5bbe4c659ec988769" name="RE05b: 需求深度分析-完整性评估" meeting="false" start="2026-04-08" duration="1" complete="0" expand="true"/>
+    </tasks>
+    <resources>
+        <resource id="0" name="周于立" function="Default:1" contacts="" phone=""/>
+        <resource id="1" name="鲍竹涵" function="Default:0" contacts="" phone="">
+            <rate name="standard" value="0.5"/>
+        </resource>
+        <resource id="2" name="秦玲光" function="Default:0" contacts="" phone="">
+            <rate name="standard" value="200"/>
+        </resource>
+        <resource id="3" name="尹婷" function="Default:0" contacts="" phone="">
+            <rate name="standard" value="27777.5"/>
+        </resource>
+        <resource id="4" name="赵心怡" function="Default:0" contacts="" phone="">
+            <rate name="standard" value="177777.5"/>
+        </resource>
+    </resources>
+    <allocations>
+        <allocation task-id="0" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="1" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="5" resource-id="0" function="Default:1" responsible="false" load="100.0"/>
+        <allocation task-id="6" resource-id="0" function="Default:1" responsible="false" load="100.0"/>
+        <allocation task-id="8" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="9" resource-id="0" function="Default:1" responsible="false" load="100.0"/>
+        <allocation task-id="18" resource-id="0" function="Default:1" responsible="false" load="100.0"/>
+        <allocation task-id="19" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="20" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="21" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="22" resource-id="0" function="Default:1" responsible="false" load="100.0"/>
+        <allocation task-id="24" resource-id="0" function="Default:1" responsible="false" load="100.0"/>
+        <allocation task-id="1" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="6" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="7" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="14" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="17" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="18" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="23" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="24" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="25" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="1" resource-id="2" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="6" resource-id="2" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="18" resource-id="2" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="24" resource-id="2" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="1" resource-id="3" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="2" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="4" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="5" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="6" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="8" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="9" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="12" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="16" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="17" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="18" resource-id="3" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="19" resource-id="3" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="20" resource-id="3" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="21" resource-id="3" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="22" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="24" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="25" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="26" resource-id="3" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="1" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="3" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="4" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="6" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="12" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="13" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="16" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="18" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="22" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="23" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="24" resource-id="4" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="26" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+    </allocations>
+    <vacations/>
+    <previous/>
+    <roles roleset-name="Default"/>
+</project>
