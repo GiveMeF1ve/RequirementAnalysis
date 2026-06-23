@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 校务问答机器人</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    .profile-content {
+      display: flex;
+      gap: var(--space-6);
+      padding: var(--space-7);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .profile-left {
+      width: 320px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    /* Banner */
+    .profile-banner {
+      background: var(--gray-900);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-banner::before {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%);
+      top: -60px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .profile-banner-welcome {
+      font-size: var(--text-sm);
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 4px;
+      position: relative;
+    }
+
+    .profile-banner-name {
+      font-family: var(--font-serif);
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.02em;
+      position: relative;
+    }
+
+    /* Avatar */
+    .profile-avatar-area {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin-top: -40px;
+      margin-bottom: 16px;
+      margin-left: 24px;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: white;
+      border: 3px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-avatar-status {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 14px;
+      height: 14px;
+      background: #16a34a;
+      border: 2.5px solid white;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    /* Info card */
+    .profile-info-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 0 var(--space-5) var(--space-5);
+      margin-top: -14px;
+    }
+
+    .profile-info-name {
+      font-family: var(--font-serif);
+      font-size: var(--text-xl);
+      font-weight: 600;
+      color: var(--color-text);
+      padding-top: 20px;
+      margin-bottom: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .profile-info-id {
+      font-size: var(--text-xs);
+      color: var(--gray-400);
+      margin-bottom: 14px;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+    }
+
+    .profile-info-tags {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .profile-tag {
+      font-size: var(--text-xs);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--gray-50);
+      color: var(--gray-500);
+      letter-spacing: 0.03em;
+    }
+
+    .profile-tag.role {
+      background: var(--primary);
+      color: white;
+    }
+
+    .profile-info-divider {
+      border: none;
+      border-top: 1px solid var(--gray-100);
+      margin: 0 0 14px;
+    }
+
+    .profile-info-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: var(--text-sm);
+      color: var(--gray-500);
+    }
+
+    .profile-info-row svg {
+      width: 16px;
+      height: 16px;
+      color: var(--gray-300);
+      flex-shrink: 0;
+    }
+
+    .profile-info-row span {
+      margin-left: auto;
+      color: var(--color-text);
+      font-weight: 500;
+      font-size: var(--text-sm);
+    }
+
+    .profile-edit-btn {
+      width: 100%;
+      padding: 10px 0;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-card);
+      color: var(--gray-600);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .profile-edit-btn svg { width: 14px; height: 14px; }
+    .profile-edit-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Stats card */
+    .profile-stats-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: var(--space-5);
+    }
+
+    .profile-stats-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gray-100);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stat-box:hover {
+      border-color: var(--gray-200);
+      background: white;
+    }
+
+    .stat-box-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-box-label {
+      font-size: var(--text-xs);
+      color: var(--gray-400);
+      margin-top: 3px;
+    }
+
+    /* Right tabs area */
+    .profile-tabs-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--color-bg-card);
+      border-radius: var(--radius) var(--radius) 0 0;
+      border: 1px solid var(--color-border);
+      border-bottom: none;
+      padding: 0 var(--space-5);
+    }
+
+    .profile-tab {
+      padding: 14px 20px;
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+      cursor: pointer;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-tab svg { width: 15px; height: 15px; }
+    .profile-tab:hover { color: var(--color-text); }
+    .profile-tab.active {
+      color: var(--color-text);
+      border-bottom-color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .tab-count {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: var(--gray-100);
+      color: var(--gray-400);
+      font-weight: 500;
+    }
+
+    .profile-tab.active .tab-count {
+      background: var(--primary);
+      color: white;
+    }
+
+    .profile-tab-content {
+      background: var(--color-bg-card);
+      border-radius: 0 0 var(--radius) var(--radius);
+      border: 1px solid var(--color-border);
+      border-top: none;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .profile-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .profile-list-item:last-child { border-bottom: none; }
+    .profile-list-item:hover { background: var(--gray-50); }
+
+    .profile-list-left { flex: 1; min-width: 0; }
+
+    .profile-list-title {
+      font-size: var(--text-base);
+      font-weight: 500;
+      color: var(--color-text);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-list-preview {
+      font-size: var(--text-xs);
+      color: var(--gray-400);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-list-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      margin-left: 16px;
+      flex-shrink: 0;
+    }
+
+    .profile-list-time {
+      font-size: var(--text-xs);
+      color: var(--gray-400);
+    }
+
+    .profile-list-category {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--gray-50);
+      color: var(--gray-500);
+      border: 1px solid var(--gray-100);
+    }
+
+    .profile-status-badge {
+      font-size: 10px;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .profile-status-badge.resolved { background: var(--pale-green-bg); color: var(--pale-green-text); }
+    .profile-status-badge.pending { background: var(--pale-yellow-bg); color: var(--pale-yellow-text); }
+
+    .profile-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      color: var(--gray-300);
+    }
+
+    .profile-empty svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.4; }
+    .profile-empty span { font-size: var(--text-sm); }
+
+    @media (max-width: 1024px) {
+      .profile-content { flex-direction: column; padding: var(--space-4); }
+      .profile-left { width: 100%; }
+      .profile-banner { padding: 28px 24px 52px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app"></div>
+
+  <script src="../common.js"></script>
+  <script>
+    renderSidebar('profile');
+
+    const app = document.querySelector('.app');
+    const main = document.createElement('div');
+    main.className = 'main';
+    main.innerHTML = `
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2>个人中心</h2>
+          <span class="status-text"><span class="status-dot"></span> 在线</span>
+        </div>
+        <div class="topbar-right">
+          <button title="通知">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+          </button>
+          <div class="avatar">张</div>
+        </div>
+      </header>
+      <div class="content-area">
+        <div class="profile-content">
+          <div class="profile-left">
+            <div class="profile-banner stagger-item">
+              <div class="profile-banner-welcome">欢迎回来</div>
+              <div class="profile-banner-name">张同学</div>
+            </div>
+
+            <div class="profile-info-card stagger-item">
+              <div class="profile-avatar-area">
+                <div class="profile-avatar">张</div>
+                <div class="profile-avatar-status"></div>
+              </div>
+              <div class="profile-info-name">张同学</div>
+              <div class="profile-info-id">2024010342</div>
+              <div class="profile-info-tags">
+                <span class="profile-tag">计算机学院</span>
+                <span class="profile-tag role">学生</span>
+              </div>
+              <hr class="profile-info-divider">
+              <div class="profile-info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                zhangtongxue@edu.cn
+              </div>
+              <div class="profile-info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                138-0000-1234
+              </div>
+              <button class="profile-edit-btn" onclick="showToast('编辑资料功能开发中')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                编辑资料
+              </button>
+            </div>
+
+            <div class="profile-stats-card stagger-item">
+              <div class="profile-stats-title">使用统计</div>
+              <div class="profile-stats-grid">
+                <div class="stat-box"><div class="stat-box-value">42</div><div class="stat-box-label">本月提问</div></div>
+                <div class="stat-box"><div class="stat-box-value">3</div><div class="stat-box-label">收藏问答</div></div>
+                <div class="stat-box"><div class="stat-box-value">2</div><div class="stat-box-label">提交反馈</div></div>
+                <div class="stat-box"><div class="stat-box-value">12</div><div class="stat-box-label">本月登录</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-tabs-area stagger-item">
+            <div class="profile-tabs">
+              <button class="profile-tab active" data-tab="history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                聊天记录
+                <span class="tab-count">5</span>
+              </button>
+              <button class="profile-tab" data-tab="favorites">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+                我的收藏
+                <span class="tab-count">3</span>
+              </button>
+              <button class="profile-tab" data-tab="feedback">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                我的反馈
+                <span class="tab-count">2</span>
+              </button>
+            </div>
+            <div class="profile-tab-content" id="tabContent"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    app.appendChild(main);
+
+    const chatHistory = [
+      { id: 1, title: '助学金申请流程', preview: '请问助学金需要提交哪些材料？', time: '2026-05-22 14:30' },
+      { id: 2, title: '选课系统使用', preview: '如何在系统中进行选课操作？', time: '2026-05-21 09:15' },
+      { id: 3, title: '图书馆借阅规则', preview: '一次最多可以借多少本书？', time: '2026-05-20 16:42' },
+      { id: 4, title: '宿舍报修流程', preview: '宿舍空调坏了怎么报修？', time: '2026-05-18 11:05' },
+      { id: 5, title: '成绩查询方式', preview: '怎么查上学期的期末成绩？', time: '2026-05-15 20:30' },
+    ];
+
+    const favorites = [
+      { id: 1, title: '课程注册时间节点', category: '教务', time: '2026-05-22 10:20' },
+      { id: 2, title: '奖学金评选标准', category: '学工', time: '2026-05-19 14:55' },
+      { id: 3, title: '校园网故障处理', category: '后勤', time: '2026-05-16 08:30' },
+    ];
+
+    const feedbacks = [
+      { id: 1, content: '希望增加课程表查询功能', status: 'resolved', statusText: '已处理', time: '2026-05-20 16:00' },
+      { id: 2, content: '食堂营业时间查询不太准确', status: 'pending', statusText: '处理中', time: '2026-05-22 09:30' },
+    ];
+
+    function renderHistory() {
+      if (!chatHistory.length) return emptyHtml('暂无聊天记录');
+      return chatHistory.map(item => `<div class="profile-list-item" onclick="window.location.href='qa-detail.html?id=${item.id}'"><div class="profile-list-left"><div class="profile-list-title">${item.title}</div><div class="profile-list-preview">${item.preview}</div></div><div class="profile-list-right"><span class="profile-list-time">${item.time}</span></div></div>`).join('');
+    }
+
+    function renderFavorites() {
+      if (!favorites.length) return emptyHtml('暂无收藏');
+      return favorites.map(item => `<div class="profile-list-item" onclick="window.location.href='qa-detail.html?id=${item.id}'"><div class="profile-list-left"><div class="profile-list-title">${item.title}</div></div><div class="profile-list-right"><span class="profile-list-category">${item.category}</span><span class="profile-list-time">${item.time}</span></div></div>`).join('');
+    }
+
+    function renderFeedback() {
+      if (!feedbacks.length) return emptyHtml('暂无反馈记录');
+      return feedbacks.map(item => `<div class="profile-list-item" onclick="window.location.href='feedback.html?id=${item.id}'"><div class="profile-list-left"><div class="profile-list-title">${item.content}</div></div><div class="profile-list-right"><span class="profile-status-badge ${item.status}">${item.statusText}</span><span class="profile-list-time">${item.time}</span></div></div>`).join('');
+    }
+
+    function emptyHtml(text) { return '<div class="profile-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9h.01M15 9h.01"/></svg><span>' + text + '</span></div>'; }
+
+    const renderers = { history: renderHistory, favorites: renderFavorites, feedback: renderFeedback };
+    const tabContent = document.getElementById('tabContent');
+
+    function switchTab(name) {
+      main.querySelectorAll('.profile-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      tabContent.innerHTML = renderers[name]();
+    }
+
+    main.querySelectorAll('.profile-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    switchTab('history');
+    initScrollAnimations();
+  </script>
+</body>
+</html>

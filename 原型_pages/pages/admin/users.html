@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 管理后台</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .page-header h3 {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-800);
+            letter-spacing: -0.02em;
+        }
+
+        .page-header .user-count {
+            font-size: 13px;
+            color: var(--gray-400);
+            margin-left: 8px;
+        }
+
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 360px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 14px 8px 36px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--gray-400);
+        }
+
+        .filter-select {
+            padding: 8px 14px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--gray-700);
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-add {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+            margin-left: auto;
+        }
+
+        .btn-add:hover { background: var(--primary-dark); }
+        .btn-add svg { width: 15px; height: 15px; }
+
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .data-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .data-table tr:hover td {
+            background: var(--gray-50);
+        }
+
+        .data-table td {
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .user-avatar.male { background: #2563eb; }
+        .user-avatar.female { background: #ec4899; }
+        .user-avatar.admin { background: #1d4ed8; }
+
+        .user-name {
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: var(--gray-400);
+            margin-top: 1px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .role-badge.admin-role { background: #ede9fe; color: #7c3aed; }
+        .role-badge.teacher-role { background: #fef3c7; color: #d97706; }
+        .role-badge.student-role { background: var(--primary-light); color: var(--primary); }
+
+        .status-badge { padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .status-badge.enabled { background: #ecfdf5; color: var(--success); }
+        .status-badge.disabled { background: var(--gray-100); color: var(--gray-400); }
+
+        .toggle-btn {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+            background: var(--gray-300);
+        }
+
+        .toggle-btn.active { background: var(--success); }
+
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .toggle-btn.active::after { transform: translateX(18px); }
+
+        .role-select {
+            padding: 4px 8px;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            color: var(--gray-700);
+            background: white;
+            cursor: pointer;
+        }
+
+        .role-select:focus { outline: none; border-color: var(--primary); }
+
+        .actions-cell { display: flex; align-items: center; gap: 10px; }
+
+        tr.row-disabled td { opacity: 0.5; }
+
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-top: 1px solid var(--gray-100);
+        }
+
+        .pagination-info .info {
+            font-size: 13px;
+            color: var(--gray-500);
+        }
+
+        .pagination {
+            display: flex;
+            gap: 4px;
+        }
+
+        .pagination button {
+            padding: 5px 10px;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            background: white;
+            color: var(--gray-600);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover { border-color: var(--primary); color: var(--primary); }
+        .pagination button.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        @media (max-width: 768px) {
+            .action-bar { flex-wrap: wrap; }
+            .search-box { max-width: 100%; }
+            .btn-add { margin-left: 0; }
+            .data-table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+
+    <script src="../common.js"></script>
+    <script>
+        renderSidebar('admin-users');
+
+        const app = document.querySelector('.app');
+        const main = document.createElement('div');
+        main.className = 'main';
+        main.innerHTML = `
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2>用户管理</h2>
+                </div>
+                <div class="topbar-right">
+                    <button title="通知">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </button>
+                    <div class="avatar">管</div>
+                </div>
+            </header>
+            <div class="content-area" id="userContent"></div>
+        `;
+        app.appendChild(main);
+
+        // Mock user data
+        const users = [
+            { id: 1, name: '张伟', email: 'zhangwei@edu.cn', sid: '2021001001', dept: '计算机学院', role: 'student', gender: 'male', enabled: true },
+            { id: 2, name: '李娜', email: 'lina@edu.cn', sid: '2021001002', dept: '计算机学院', role: 'student', gender: 'female', enabled: true },
+            { id: 3, name: '王强', email: 'wangqiang@edu.cn', sid: '2021002001', dept: '电子工程学院', role: 'student', gender: 'male', enabled: true },
+            { id: 4, name: '刘芳', email: 'liufang@edu.cn', sid: '2021003001', dept: '经济管理学院', role: 'student', gender: 'female', enabled: false },
+            { id: 5, name: '陈明', email: 'chenming@edu.cn', sid: '2021001003', dept: '计算机学院', role: 'student', gender: 'male', enabled: true },
+            { id: 6, name: '赵丽', email: 'zhaoli@edu.cn', sid: '2021004001', dept: '外国语学院', role: 'student', gender: 'female', enabled: true },
+            { id: 7, name: '孙建国', email: 'sunjianguo@edu.cn', sid: 'T2019001', dept: '计算机学院', role: 'teacher', gender: 'male', enabled: true },
+            { id: 8, name: '周敏', email: 'zhoumin@edu.cn', sid: 'T2019002', dept: '电子工程学院', role: 'teacher', gender: 'female', enabled: true },
+            { id: 9, name: '吴刚', email: 'wugang@edu.cn', sid: 'T2020001', dept: '经济管理学院', role: 'teacher', gender: 'male', enabled: false },
+            { id: 10, name: '郑秀英', email: 'zhengxiuying@edu.cn', sid: 'T2018001', dept: '外国语学院', role: 'teacher', gender: 'female', enabled: true },
+            { id: 11, name: '黄志远', email: 'huangzhiyuan@edu.cn', sid: 'A001', dept: '信息中心', role: 'admin', gender: 'male', enabled: true },
+            { id: 12, name: '杨晓燕', email: 'yangxiaoyan@edu.cn', sid: 'A002', dept: '教务处', role: 'admin', gender: 'female', enabled: true },
+            { id: 13, name: '马超', email: 'machao@edu.cn', sid: '2022001001', dept: '计算机学院', role: 'student', gender: 'male', enabled: true },
+            { id: 14, name: '何晓华', email: 'hexiaohua@edu.cn', sid: 'T2021001', dept: '数学学院', role: 'teacher', gender: 'female', enabled: true },
+        ];
+
+        const roleMap = { student: '学生', teacher: '教师', admin: '管理员' };
+        const roleClassMap = { student: 'student-role', teacher: 'teacher-role', admin: 'admin-role' };
+
+        const PAGE_SIZE = 8;
+        let currentPage = 1;
+        let filteredUsers = [...users];
+        let searchQuery = '';
+        let roleFilter = 'all';
+
+        function renderTable() {
+            const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE);
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageData = filteredUsers.slice(start, start + PAGE_SIZE);
+
+            const content = document.getElementById('userContent');
+            content.innerHTML = `
+                <div class="page-header">
+                    <h3>用户列表 <span class="user-count">共 ${filteredUsers.length} 位用户</span></h3>
+                </div>
+
+                <div class="action-bar">
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="搜索姓名、学号或部门..." value="${searchQuery}" oninput="doSearch()">
+                    </div>
+                    <select id="roleFilter" class="filter-select" onchange="doFilterRole()">
+                        <option value="all" ${roleFilter === 'all' ? 'selected' : ''}>全部角色</option>
+                        <option value="student" ${roleFilter === 'student' ? 'selected' : ''}>学生</option>
+                        <option value="teacher" ${roleFilter === 'teacher' ? 'selected' : ''}>教师</option>
+                        <option value="admin" ${roleFilter === 'admin' ? 'selected' : ''}>管理员</option>
+                    </select>
+                    <button class="btn-add" onclick="showToast('新增用户功能开发中')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                        添加用户
+                    </button>
+                </div>
+
+                <div class="table-wrapper stagger-item">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>用户</th>
+                                <th>学号/工号</th>
+                                <th>部门</th>
+                                <th>角色</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${pageData.map(u => `
+                                <tr class="${u.enabled ? '' : 'row-disabled'}" data-id="${u.id}">
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="user-avatar ${u.gender}">${u.name.charAt(0)}</div>
+                                            <div>
+                                                <div class="user-name">${u.name}</div>
+                                                <div class="user-email">${u.email}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${u.sid}</td>
+                                    <td>${u.dept}</td>
+                                    <td><span class="role-badge ${roleClassMap[u.role]}">${roleMap[u.role]}</span></td>
+                                    <td><span class="status-badge ${u.enabled ? 'enabled' : 'disabled'}">${u.enabled ? '已启用' : '已禁用'}</span></td>
+                                    <td>
+                                        <div class="actions-cell">
+                                            <button class="toggle-btn ${u.enabled ? 'active' : ''}" onclick="toggleUser(${u.id})" title="${u.enabled ? '点击禁用' : '点击启用'}"></button>
+                                            <select class="role-select" onchange="changeRole(${u.id}, this.value)">
+                                                <option value="student" ${u.role === 'student' ? 'selected' : ''}>学生</option>
+                                                <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>教师</option>
+                                                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>管理员</option>
+                                            </select>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div class="pagination-info">
+                        <span class="info">第 ${start + 1}-${Math.min(start + PAGE_SIZE, filteredUsers.length)} 条，共 ${filteredUsers.length} 条</span>
+                        <div class="pagination">
+                            <button onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>&lt;</button>
+                            ${Array.from({ length: totalPages }, (_, i) => i + 1).map(p =>
+                                `<button class="${p === currentPage ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`
+                            ).join('')}
+                            <button onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>&gt;</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function doSearch() {
+            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            applyFilters();
+        }
+
+        function doFilterRole() {
+            roleFilter = document.getElementById('roleFilter').value;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            filteredUsers = users.filter(u => {
+                const matchRole = roleFilter === 'all' || u.role === roleFilter;
+                const matchKeyword = !searchQuery ||
+                    u.name.toLowerCase().includes(searchQuery) ||
+                    u.sid.toLowerCase().includes(searchQuery) ||
+                    u.dept.toLowerCase().includes(searchQuery);
+                return matchRole && matchKeyword;
+            });
+            currentPage = 1;
+            renderTable();
+        }
+
+        function toggleUser(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            user.enabled = !user.enabled;
+            showToast(`${user.name} 已${user.enabled ? '启用' : '禁用'}`);
+            applyFilters();
+        }
+
+        function changeRole(id, newRole) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            const oldRole = user.role;
+            user.role = newRole;
+            showToast(`${user.name} 角色已从「${roleMap[oldRole]}」变更为「${roleMap[newRole]}」`);
+            applyFilters();
+        }
+
+        function goPage(page) {
+            const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+        }
+
+        renderTable();
+        initScrollAnimations();
+    </script>
+</body>
+</html>

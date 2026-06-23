@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校务问答机器人</title>
+    <link rel="stylesheet" href="../common-h5.css">
+</head>
+<body>
+    <div class="iphone-frame">
+        <div class="iphone-screen chat-page">
+            <div class="iphone-notch"></div>
+            <div class="iphone-status-bar">
+                <span class="status-time">9:41</span>
+                <div class="status-icons">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+                </div>
+            </div>
+
+            <div class="mobile-header">
+                <h1>智能问答</h1>
+                <div class="mobile-header-actions">
+                    <button onclick="newChat()" title="新建对话">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button title="通知">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="app-content" id="appContent">
+                <div class="chat-welcome" id="welcomeCard">
+                    <h2>你好，有什么可以帮助你的？</h2>
+                    <p>我是校务智能助手，可以为你解答关于课程、助学金、宿舍、考试安排等校园事务问题。</p>
+                    <div class="quick-questions">
+                        <span class="quick-question" onclick="ask('如何申请助学金？')">如何申请助学金</span>
+                        <span class="quick-question" onclick="ask('课程注册错误怎么办？')">课程注册错误</span>
+                        <span class="quick-question" onclick="ask('宿舍怎么申请？')">宿舍申请</span>
+                        <span class="quick-question" onclick="ask('期末考试安排在哪查？')">期末考试安排</span>
+                        <span class="quick-question" onclick="ask('校园卡丢了怎么补办？')">校园卡补办</span>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="messagesArea"></div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="suggestion-chips" id="suggestionChips">
+                    <span class="suggestion-chip" onclick="ask('学费缴纳方式')">学费缴纳</span>
+                    <span class="suggestion-chip" onclick="ask('图书馆开放时间')">图书馆时间</span>
+                    <span class="suggestion-chip" onclick="ask('成绩单打印')">成绩单打印</span>
+                    <span class="suggestion-chip" onclick="ask('转专业流程')">转专业流程</span>
+                    <span class="suggestion-chip" onclick="ask('体测安排')">体测安排</span>
+                    <span class="suggestion-chip" onclick="ask('心理咨询预约')">心理咨询</span>
+                </div>
+                <div class="chat-input-wrapper">
+                    <textarea id="chatInput" rows="1" placeholder="输入你关于校务的问题..." onkeydown="handleKey(event)"></textarea>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    </button>
+                </div>
+                <div class="disclaimer">AI 回答仅供参考，如有疑问请联系校务办公室</div>
+            </div>
+
+            <div class="mobile-tab-bar">
+                <a href="index.html" class="tab-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    首页
+                </a>
+                <a href="qa-list.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    问答
+                </a>
+                <a href="feedback.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                    反馈
+                </a>
+                <a href="profile.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 00-4-4H9a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    我的
+                </a>
+            </div>
+
+            <div class="iphone-home-indicator"></div>
+        </div>
+    </div>
+
+    <script>
+        const answers = {
+            '助学金': '助学金的申请流程如下：\n1. 登录校务系统，进入"助学金申请"模块\n2. 填写个人基本信息及家庭经济情况\n3. 上传相关证明材料\n4. 提交后等待院系审核（约5个工作日）\n5. 审核通过后发放至银行卡',
+            '宿舍': '宿舍申请流程：\n\n新生：每年8月15日-9月1日在线申请，可选四人间/六人间\n在读生调宿：每学期末最后两周开放申请',
+            '课程注册': '课程注册错误409：选课冲突\n建议查看个人课表，选择其他时间段\n\n其他错误：401先修课程要求，403人数已满，404课程不存在',
+            '校园卡': '校园卡补办流程：\n1. 立即挂失\n2. 携带证件至服务中心（图书馆一楼）\n3. 缴费20元\n4. 现场制卡（约5分钟）',
+            '成绩单': '自助打印：教学楼A座一楼，每日6:00-22:00\n电子版：校务系统 → 教务管理 → 成绩查询',
+            '学费缴纳': '线上支付（推荐）：微信、支付宝、银联\n银行代扣：存入绑定银行卡\n现场缴费：财务处',
+            '图书馆时间': '周一至周五：7:30-22:00\n周六至周日：8:00-21:00\n24小时自习室：图书馆东侧一楼',
+            '转专业': '申请时间：每学年第一学期末\n条件：课程全部合格，绩点≥2.5',
+            '体测': '时间：春季学期3-5月\n项目：身高体重、肺活量、50米跑等',
+            '心理咨询': '预约：校务系统或拨打热线\n时间：周一至周五 9:00-17:00',
+            '毕业': '审核：每学期第10周\n流程：提交申请→学院初审→教务处终审',
+            '选课': '初选（第16周）→补退选（开学1-2周）→加选（第3周）\n学分上限30',
+            '奖学金': '国家奖学金8000元，励志5000元\n校级一等3000元，二等2000元\n评选：秋季学期9-11月'
+        };
+
+        function getDefaultAnswer(q) {
+            return `关于"${q}"的问题，建议你联系相关校务部门获取准确信息。\n\n校务服务中心电话：010-8888XXXX`;
+        }
+
+        function findAnswer(text) {
+            const keywords = Object.keys(answers);
+            let bestMatch = null;
+            let bestLen = 0;
+            for (const key of keywords) {
+                if (text.includes(key) && key.length > bestLen) {
+                    bestMatch = key;
+                    bestLen = key.length;
+                }
+            }
+            if (bestMatch) return answers[bestMatch];
+            return null;
+        }
+
+        function addMessage(content, role) {
+            const area = document.getElementById('messagesArea');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            const now = new Date();
+            const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+            div.innerHTML = `
+                <div class="msg-avatar">${role === 'bot' ? 'AI' : '你'}</div>
+                <div class="bubble">
+                    ${content.replace(/\n/g, '<br>')}
+                    <span class="bubble-time">${time}</span>
+                </div>
+            `;
+            area.appendChild(div);
+            document.getElementById('appContent').scrollTop = document.getElementById('appContent').scrollHeight;
+        }
+
+        function showTyping() {
+            const area = document.getElementById('messagesArea');
+            const div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.id = 'typingIndicator';
+            div.innerHTML = `
+                <div class="msg-avatar" style="background:#f8fafc;color:#0f172a;border:1px solid #e2e8f0;">AI</div>
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+            `;
+            area.appendChild(div);
+            document.getElementById('appContent').scrollTop = document.getElementById('appContent').scrollHeight;
+        }
+
+        function hideTyping() {
+            const el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const welcome = document.getElementById('welcomeCard');
+            if (welcome) welcome.remove();
+
+            addMessage(text, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+                const answer = findAnswer(text) || getDefaultAnswer(text);
+                addMessage(answer, 'bot');
+            }, 800 + Math.random() * 600);
+        }
+
+        function ask(text) {
+            document.getElementById('chatInput').value = text;
+            sendMessage();
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function newChat() {
+            const area = document.getElementById('messagesArea');
+            area.innerHTML = '';
+
+            let welcome = document.getElementById('welcomeCard');
+            if (!welcome) {
+                const div = document.createElement('div');
+                div.className = 'chat-welcome';
+                div.id = 'welcomeCard';
+                div.innerHTML = `
+                    <h2>你好，有什么可以帮助你的？</h2>
+                    <p>我是校务智能助手，可以为你解答关于课程、助学金、宿舍、考试安排等校园事务问题。</p>
+                    <div class="quick-questions">
+                        <span class="quick-question" onclick="ask('如何申请助学金？')">如何申请助学金</span>
+                        <span class="quick-question" onclick="ask('课程注册错误怎么办？')">课程注册错误</span>
+                        <span class="quick-question" onclick="ask('宿舍怎么申请？')">宿舍申请</span>
+                    </div>
+                `;
+                area.parentNode.insertBefore(div, area);
+            }
+
+            document.getElementById('appContent').scrollTop = 0;
+            document.getElementById('chatInput').value = '';
+        }
+
+        document.getElementById('chatInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
+    </script>
+</body>
+</html>

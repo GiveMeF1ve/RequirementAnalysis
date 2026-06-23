@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价反馈 - 校务问答机器人</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        .feedback-form-card {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .form-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--color-text);
+            letter-spacing: -0.01em;
+            margin-bottom: var(--space-5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-title svg { width: 18px; height: 18px; color: var(--primary); }
+
+        /* Two-column bento layout */
+        .form-bento {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: var(--space-5);
+        }
+
+        /* Left: type selector */
+        .type-section-label {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--gray-500);
+            margin-bottom: 10px;
+        }
+
+        .type-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .type-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            background: white;
+            user-select: none;
+        }
+
+        .type-item:hover { border-color: var(--gray-300); background: var(--gray-50); }
+
+        .type-item.selected { border-color: transparent; }
+
+        .type-item.selected.tucao { background: #fef2f2; border-color: #fecaca; }
+        .type-item.selected.jianyi { background: #f0fdf4; border-color: #bbf7d0; }
+        .type-item.selected.bug { background: #fefce8; border-color: #fde68a; }
+        .type-item.selected.纠错 { background: #eff6ff; border-color: #bfdbfe; }
+
+        .type-item input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .type-item-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .type-item-icon svg { width: 17px; height: 17px; }
+
+        .type-item-icon.tucao { background: #fef2f2; color: #dc2626; }
+        .type-item-icon.jianyi { background: #f0fdf4; color: #16a34a; }
+        .type-item-icon.bug { background: #fefce8; color: #d97706; }
+        .type-item-icon.纠错 { background: #eff6ff; color: #2563eb; }
+
+        .type-item-text { flex: 1; min-width: 0; }
+
+        .type-item-name {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 1px;
+        }
+
+        .type-item.selected .type-item-name { font-weight: 600; }
+        .type-item.selected.tucao .type-item-name { color: #991b1b; }
+        .type-item.selected.jianyi .type-item-name { color: #166534; }
+        .type-item.selected.bug .type-item-name { color: #92400e; }
+        .type-item.selected.纠错 .type-item-name { color: #1e40af; }
+
+        .type-item-desc {
+            font-size: 11px;
+            color: var(--gray-400);
+            line-height: 1.3;
+        }
+
+        .type-item-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1.5px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .type-item-check svg { width: 12px; height: 12px; opacity: 0; transition: opacity 0.15s; }
+
+        .type-item.selected .type-item-check { border-color: transparent; }
+        .type-item.selected.tucao .type-item-check { background: #dc2626; }
+        .type-item.selected.jianyi .type-item-check { background: #16a34a; }
+        .type-item.selected.bug .type-item-check { background: #d97706; }
+        .type-item.selected.纠错 .type-item-check { background: #2563eb; }
+        .type-item.selected .type-item-check svg { opacity: 1; }
+
+        /* Right: content area */
+        .content-section {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .form-group label {
+            display: block;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--gray-500);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: var(--text-base);
+            font-family: inherit;
+            color: var(--color-text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+        }
+
+        .form-control::placeholder { color: var(--gray-300); }
+
+        textarea.form-control {
+            min-height: 110px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .textarea-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+        }
+
+        .char-count {
+            font-size: var(--text-xs);
+            color: var(--gray-300);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: var(--gray-50);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--gray-100);
+        }
+
+        .toggle-info { display: flex; flex-direction: column; gap: 1px; }
+
+        .toggle-label {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .toggle-desc {
+            font-size: var(--text-xs);
+            color: var(--gray-400);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--gray-300);
+            border-radius: 24px;
+            transition: background 0.25s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.25s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: var(--space-2);
+        }
+
+        .btn-submit {
+            padding: 10px 28px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: var(--text-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-submit svg { width: 15px; height: 15px; }
+        .btn-submit:hover { background: var(--primary-dark); }
+        .btn-submit:active { transform: scale(0.97); }
+
+        /* History section */
+        .history-section { margin-top: var(--space-2); }
+
+        .history-title {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-title .count { font-size: var(--text-xs); color: var(--gray-400); font-weight: 500; }
+
+        .feedback-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .feedback-item {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .feedback-item:hover { box-shadow: var(--shadow-md); }
+
+        .feedback-item-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .type-badge.tucao { background: #fef2f2; color: #b91c1c; }
+        .type-badge.jianyi { background: #f0fdf4; color: #16a34a; }
+        .type-badge.bug { background: #fefce8; color: #a16207; }
+        .type-badge纠错 { background: #eff6ff; color: #1d4ed8; }
+
+        .feedback-time { font-size: var(--text-xs); color: var(--gray-400); margin-left: auto; }
+        .feedback-content { font-size: var(--text-sm); color: var(--gray-600); line-height: 1.6; margin-bottom: 10px; }
+        .feedback-item-footer { display: flex; align-items: center; gap: 10px; }
+
+        .feedback-qa-link {
+            font-size: var(--text-xs);
+            color: var(--gray-500);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .feedback-qa-link:hover { color: var(--primary); }
+        .feedback-qa-link svg { width: 12px; height: 12px; }
+
+        .anonymous-tag { font-size: 11px; color: var(--gray-400); display: flex; align-items: center; gap: 3px; }
+        .anonymous-tag svg { width: 12px; height: 12px; }
+
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--gray-300); }
+        .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.35; }
+        .empty-state p { font-size: var(--text-sm); }
+
+        @media (max-width: 768px) {
+            .form-bento { grid-template-columns: 1fr; }
+            .type-grid { grid-template-columns: 1fr 1fr; }
+            .feedback-item-header { flex-direction: column; align-items: flex-start; }
+            .feedback-time { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+    <script src="../common.js"></script>
+    <script>
+        renderSidebar('feedback');
+
+        const mockQAs = [
+            { id: 1, title: '助学金申请条件是什么？' },
+            { id: 2, title: '宿舍空调坏了怎么报修？' },
+            { id: 3, title: '课程注册时间安排' },
+            { id: 4, title: '图书馆开放时间' },
+            { id: 5, title: '食堂营业时间' },
+            { id: 6, title: '转专业流程' },
+        ];
+
+        const feedbackTypes = { tucao: '吐槽', jianyi: '建议', bug: 'Bug报告', '纠错': '内容纠错' };
+        const feedbackTypeClass = { '吐槽': 'tucao', '建议': 'jianyi', 'Bug报告': 'bug', '内容纠错': '纠错' };
+
+        const mockHistory = [
+            { id: 1, type: 'Bug报告', content: '输入"助学金"后机器人返回了错误的申请截止日期，希望尽快修复。', qaTitle: '助学金申请条件是什么？', status: '已解决', time: '2026-05-22 14:30', anonymous: false },
+            { id: 2, type: '建议', content: '希望能增加课程表查询功能，这样学生可以直接在机器人上查看每天的课程。', qaTitle: null, status: '待处理', time: '2026-05-21 09:15', anonymous: false },
+            { id: 3, type: '吐槽', content: '食堂推荐的那个回答不太准确，实际上北区食堂周末是不开放的，建议更新。', qaTitle: '食堂营业时间', status: '待处理', time: '2026-05-20 18:42', anonymous: true },
+            { id: 4, type: '内容纠错', content: '图书馆闭馆时间有误，当前写的是22:00，实际期末期间延长到23:00。', qaTitle: '图书馆开放时间', status: '已解决', time: '2026-05-19 11:05', anonymous: false },
+            { id: 5, type: '建议', content: '建议在回答中增加"相关问题"推荐，让用户可以一键查看更多相关信息。', qaTitle: null, status: '待处理', time: '2026-05-18 16:20', anonymous: true },
+        ];
+
+        const app = document.querySelector('.app');
+        const main = document.createElement('div');
+        main.className = 'main';
+
+        const topbar = document.createElement('header');
+        topbar.className = 'topbar';
+        topbar.innerHTML = `
+            <div class="topbar-left">
+                <h2>评价反馈</h2>
+                <span class="status-text"><span class="status-dot"></span> 在线</span>
+            </div>
+            <div class="topbar-right">
+                <button title="通知">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                </button>
+                <div class="avatar">管</div>
+            </div>
+        `;
+        main.appendChild(topbar);
+
+        const contentArea = document.createElement('div');
+        contentArea.className = 'content-area';
+        contentArea.innerHTML = `
+            <div class="feedback-form-card stagger-item">
+                <div class="form-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    提交反馈
+                </div>
+
+                <div class="form-bento">
+                    <!-- Left: type selector -->
+                    <div class="type-column">
+                        <div class="type-section-label">反馈类型</div>
+                        <div class="type-list" id="typeGrid">
+                            <label class="type-item tucao selected" onclick="selectType(this, '吐槽')">
+                                <input type="radio" name="feedbackType" value="吐槽" checked>
+                                <div class="type-item-icon tucao">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                </div>
+                                <div class="type-item-text">
+                                    <div class="type-item-name">吐槽</div>
+                                    <div class="type-item-desc">表达不满或抱怨</div>
+                                </div>
+                                <div class="type-item-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                            </label>
+                            <label class="type-item jianyi" onclick="selectType(this, '建议')">
+                                <input type="radio" name="feedbackType" value="建议">
+                                <div class="type-item-icon jianyi">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                                </div>
+                                <div class="type-item-text">
+                                    <div class="type-item-name">建议</div>
+                                    <div class="type-item-desc">提出改进意见</div>
+                                </div>
+                                <div class="type-item-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                            </label>
+                            <label class="type-item bug" onclick="selectType(this, 'Bug报告')">
+                                <input type="radio" name="feedbackType" value="Bug报告">
+                                <div class="type-item-icon bug">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3 3 0 016 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 014-4h4a4 4 0 014 4v3c0 3.3-2.7 6-6 6z"/><path d="M12 20v-9M6.53 9H2M6 13H2M6.53 17H2M17.47 9H22M18 13h4M17.47 17H22"/></svg>
+                                </div>
+                                <div class="type-item-text">
+                                    <div class="type-item-name">Bug报告</div>
+                                    <div class="type-item-desc">反馈系统错误</div>
+                                </div>
+                                <div class="type-item-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                            </label>
+                            <label class="type-item 纠错" onclick="selectType(this, '内容纠错')">
+                                <input type="radio" name="feedbackType" value="内容纠错">
+                                <div class="type-item-icon 纠错">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </div>
+                                <div class="type-item-text">
+                                    <div class="type-item-name">内容纠错</div>
+                                    <div class="type-item-desc">修正回答错误</div>
+                                </div>
+                                <div class="type-item-check">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Right: content area -->
+                    <div class="content-section">
+                        <div class="form-group">
+                            <label for="feedbackContent">反馈内容</label>
+                            <textarea class="form-control" id="feedbackContent" rows="4" placeholder="请描述您遇到的问题或建议..." oninput="updateCharCount()"></textarea>
+                            <div class="textarea-footer">
+                                <span></span>
+                                <span class="char-count" id="charCount">0 / 500</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="relatedQA">关联问答（可选）</label>
+                            <select class="form-control" id="relatedQA">
+                                <option value="">-- 选择相关问答 --</option>
+                            </select>
+                        </div>
+
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <span class="toggle-label">匿名提交</span>
+                                <span class="toggle-desc">开启后不会显示您的个人信息</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="anonymousToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn-submit" id="submitBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                提交反馈
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-section stagger-item">
+                <div class="history-title">
+                    我的反馈
+                    <span class="count">（${mockHistory.length} 条）</span>
+                </div>
+                <div class="feedback-list" id="feedbackList"></div>
+            </div>
+        `;
+        main.appendChild(contentArea);
+        app.appendChild(main);
+
+        const qaSelect = document.getElementById('relatedQA');
+        mockQAs.forEach(qa => {
+            const option = document.createElement('option');
+            option.value = qa.id;
+            option.textContent = qa.title;
+            qaSelect.appendChild(option);
+        });
+
+        function selectType(el, value) {
+            document.querySelectorAll('.type-item').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('feedbackContent').value.length;
+            document.getElementById('charCount').textContent = len + ' / 500';
+        }
+
+        function renderFeedbackList() {
+            const listEl = document.getElementById('feedbackList');
+            if (mockHistory.length === 0) {
+                listEl.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><p>暂无反馈记录</p></div>`;
+                return;
+            }
+            listEl.innerHTML = mockHistory.map(item => {
+                const typeClass = feedbackTypeClass[item.type] || 'tucao';
+                const statusClass = item.status === '已解决' ? 'success' : 'warning';
+                const qaLinkHtml = item.qaTitle ? `<a href="qa-list.html" class="feedback-qa-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>${item.qaTitle}</a>` : '';
+                const anonymousHtml = item.anonymous ? `<span class="anonymous-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>匿名</span>` : '';
+                return `<div class="feedback-item stagger-item"><div class="feedback-item-header"><span class="type-badge ${typeClass}">${item.type}</span><span class="status-badge ${statusClass}">${item.status}</span>${anonymousHtml}<span class="feedback-time">${item.time}</span></div><div class="feedback-content">${item.content}</div><div class="feedback-item-footer">${qaLinkHtml}</div></div>`;
+            }).join('');
+            initScrollAnimations();
+        }
+
+        renderFeedbackList();
+
+        document.getElementById('submitBtn').addEventListener('click', function () {
+            const type = document.querySelector('input[name="feedbackType"]:checked').value;
+            const content = document.getElementById('feedbackContent').value.trim();
+            const isAnonymous = document.getElementById('anonymousToggle').checked;
+            const qaId = document.getElementById('relatedQA').value;
+
+            if (!content) { showToast('请输入反馈内容'); return; }
+
+            let qaTitle = null;
+            if (qaId) {
+                const qa = mockQAs.find(q => q.id === parseInt(qaId));
+                if (qa) qaTitle = qa.title;
+            }
+
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const timeStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+            mockHistory.unshift({ id: Date.now(), type, content, qaTitle, status: '待处理', time: timeStr, anonymous: isAnonymous });
+
+            document.querySelector('.history-title .count').textContent = `（${mockHistory.length} 条）`;
+            renderFeedbackList();
+            document.getElementById('feedbackContent').value = '';
+            document.getElementById('relatedQA').value = '';
+            document.getElementById('anonymousToggle').checked = false;
+            updateCharCount();
+            showToast('提交成功');
+        });
+    </script>
+</body>
+</html>

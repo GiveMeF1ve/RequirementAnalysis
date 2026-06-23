@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台 - 数据看板</title>
+  <link rel="stylesheet" href="../common.css">
+  <style>
+    .admin-content {
+      padding: var(--space-7);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Hero stat */
+    .hero-stat {
+      background: var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      color: white;
+      margin-bottom: var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .hero-stat-left h2 {
+      font-family: var(--font-serif);
+      font-size: var(--text-2xl);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+
+    .hero-stat-value {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hero-stat-sub {
+      font-size: var(--text-sm);
+      opacity: 0.6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-stat-sub .trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255,255,255,0.15);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+      opacity: 1;
+    }
+
+    .hero-stat-right {
+      display: flex;
+      gap: 28px;
+      flex-shrink: 0;
+    }
+
+    .hero-mini {
+      text-align: center;
+    }
+
+    .hero-mini-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .hero-mini-label {
+      font-size: var(--text-xs);
+      opacity: 0.5;
+      margin-top: 2px;
+    }
+
+    /* Stat row — 3 secondary stats */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+      margin-bottom: var(--space-7);
+    }
+
+    .stat-card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      border: 1px solid var(--color-border);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon svg { width: 20px; height: 20px; }
+    .stat-icon.blue { background: var(--pale-blue-bg); color: var(--pale-blue-text); }
+    .stat-icon.green { background: var(--pale-green-bg); color: var(--pale-green-text); }
+    .stat-icon.yellow { background: var(--pale-yellow-bg); color: var(--pale-yellow-text); }
+
+    .stat-trend {
+      font-size: var(--text-xs);
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .stat-trend.up { background: var(--pale-green-bg); color: var(--pale-green-text); }
+    .stat-trend.warn { background: var(--pale-yellow-bg); color: var(--pale-yellow-text); }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+    }
+
+    /* Dashboard grid — asymmetric */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: var(--space-5);
+      margin-bottom: var(--space-7);
+    }
+
+    .card-panel {
+      background: var(--color-bg-card);
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--color-border);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-family: var(--font-serif);
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--primary);
+    }
+
+    .panel-more {
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .panel-more:hover { color: var(--primary); }
+
+    /* Bar chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 200px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .bar {
+      width: 32px;
+      background: var(--primary);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      min-height: 4px;
+    }
+
+    .bar:hover { opacity: 0.8; }
+
+    .bar-value {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--gray-600);
+      white-space: nowrap;
+    }
+
+    .bar-label {
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+      margin-top: 10px;
+    }
+
+    /* Rank list */
+    .rank-list {
+      list-style: none;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .rank-item:last-child { border-bottom: none; }
+
+    .rank-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .rank-num.r1 { background: var(--pale-yellow-bg); color: var(--pale-yellow-text); }
+    .rank-num.r2 { background: var(--gray-100); color: var(--gray-500); }
+    .rank-num.r3 { background: var(--pale-red-bg); color: var(--pale-red-text); }
+    .rank-num.rn { background: var(--gray-50); color: var(--gray-400); }
+
+    .rank-title {
+      flex: 1;
+      font-size: var(--text-base);
+      color: var(--gray-700);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-count {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Pending section */
+    .pending-section {
+      background: var(--color-bg-card);
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--color-border);
+    }
+
+    .pending-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+
+    .pending-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gray-100);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pending-card:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .pending-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pending-icon svg { width: 20px; height: 20px; }
+    .pending-icon.orange { background: var(--pale-yellow-bg); color: var(--pale-yellow-text); }
+    .pending-icon.blue { background: var(--pale-blue-bg); color: var(--pale-blue-text); }
+    .pending-icon.green { background: var(--pale-green-bg); color: var(--pale-green-text); }
+
+    .pending-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pending-title {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .pending-count {
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+    }
+
+    .pending-arrow {
+      margin-left: auto;
+      color: var(--gray-300);
+      font-size: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .stat-row { grid-template-columns: repeat(3, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .pending-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-stat-right { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .admin-content { padding: var(--space-4); }
+      .stat-row { grid-template-columns: 1fr; }
+      .pending-grid { grid-template-columns: 1fr; }
+      .hero-stat { flex-direction: column; align-items: flex-start; }
+      .hero-stat-value { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app"></div>
+
+  <script src="../common.js"></script>
+  <script>
+    renderSidebar('admin-index');
+
+    const app = document.querySelector('.app');
+    const main = document.createElement('div');
+    main.className = 'main';
+
+    const now = new Date();
+    const dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+
+    main.innerHTML = `
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2>数据看板</h2>
+          <span class="status-text"><span class="status-dot"></span> 在线</span>
+        </div>
+        <div class="topbar-right">
+          <button title="通知">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+          </button>
+          <div class="avatar">管</div>
+        </div>
+      </header>
+      <div class="content-area">
+        <div class="admin-content">
+
+          <!-- Hero stat -->
+          <div class="hero-stat stagger-item">
+            <div class="hero-stat-left">
+              <h2>今日咨询量</h2>
+              <div class="hero-stat-value">1,284</div>
+              <div class="hero-stat-sub">
+                较昨日
+                <span class="trend">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                  +12.5%
+                </span>
+              </div>
+            </div>
+            <div class="hero-stat-right">
+              <div class="hero-mini">
+                <div class="hero-mini-value">3,562</div>
+                <div class="hero-mini-label">注册用户</div>
+              </div>
+              <div class="hero-mini">
+                <div class="hero-mini-value">97%</div>
+                <div class="hero-mini-label">满意率</div>
+              </div>
+              <div class="hero-mini">
+                <div class="hero-mini-value">15</div>
+                <div class="hero-mini-label">待审核</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary stats -->
+          <div class="stat-row">
+            <div class="stat-card stagger-item">
+              <div class="stat-card-top">
+                <div class="stat-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                </div>
+                <span class="stat-trend up">+8.2%</span>
+              </div>
+              <div class="stat-value">3,562</div>
+              <div class="stat-label">注册用户总数</div>
+            </div>
+
+            <div class="stat-card stagger-item">
+              <div class="stat-card-top">
+                <div class="stat-icon yellow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <span class="stat-trend warn">待处理</span>
+              </div>
+              <div class="stat-value">15</div>
+              <div class="stat-label">待审核内容</div>
+            </div>
+
+            <div class="stat-card stagger-item">
+              <div class="stat-card-top">
+                <div class="stat-icon green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                </div>
+                <span class="stat-trend up">+2.1%</span>
+              </div>
+              <div class="stat-value">97%</div>
+              <div class="stat-label">用户满意度</div>
+            </div>
+          </div>
+
+          <!-- Chart + Rank -->
+          <div class="dashboard-grid">
+            <div class="card-panel stagger-item">
+              <div class="panel-header">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  7日咨询趋势
+                </span>
+              </div>
+              <div class="bar-chart" id="barChart"></div>
+            </div>
+
+            <div class="card-panel stagger-item">
+              <div class="panel-header">
+                <span class="panel-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  热门问题 Top5
+                </span>
+                <a class="panel-more" href="knowledge.html">查看全部</a>
+              </div>
+              <ul class="rank-list">
+                <li class="rank-item"><span class="rank-num r1">1</span><span class="rank-title">如何申请助学金？</span><span class="rank-count">286</span></li>
+                <li class="rank-item"><span class="rank-num r2">2</span><span class="rank-title">宿舍热水供应时间？</span><span class="rank-count">254</span></li>
+                <li class="rank-item"><span class="rank-num r3">3</span><span class="rank-title">课程注册流程是什么？</span><span class="rank-count">231</span></li>
+                <li class="rank-item"><span class="rank-num rn">4</span><span class="rank-title">图书馆开放时间？</span><span class="rank-count">198</span></li>
+                <li class="rank-item"><span class="rank-num rn">5</span><span class="rank-title">食堂营业时间？</span><span class="rank-count">187</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pending -->
+          <div class="pending-section stagger-item">
+            <div class="panel-header">
+              <span class="panel-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                待处理事项
+              </span>
+            </div>
+            <div class="pending-grid">
+              <a href="review.html" class="pending-card">
+                <div class="pending-icon orange">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </div>
+                <div class="pending-text">
+                  <span class="pending-title">待审核评论</span>
+                  <span class="pending-count">8 条待处理</span>
+                </div>
+                <span class="pending-arrow">&#8250;</span>
+              </a>
+              <a href="review.html" class="pending-card">
+                <div class="pending-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="pending-text">
+                  <span class="pending-title">待处理反馈</span>
+                  <span class="pending-count">7 条待处理</span>
+                </div>
+                <span class="pending-arrow">&#8250;</span>
+              </a>
+              <a href="knowledge.html" class="pending-card">
+                <div class="pending-icon green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div class="pending-text">
+                  <span class="pending-title">知识库更新</span>
+                  <span class="pending-count">3 条建议</span>
+                </div>
+                <span class="pending-arrow">&#8250;</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    `;
+    app.appendChild(main);
+
+    // Bar chart
+    const chartData = [
+      { label: '周一', value: 835 },
+      { label: '周二', value: 998 },
+      { label: '周三', value: 1086 },
+      { label: '周四', value: 923 },
+      { label: '周五', value: 1187 },
+      { label: '周六', value: 706 },
+      { label: '周日', value: 615 },
+    ];
+    const maxVal = Math.max(...chartData.map(d => d.value));
+    const chart = document.getElementById('barChart');
+    chartData.forEach(d => {
+      const pct = (d.value / maxVal * 100).toFixed(0);
+      chart.innerHTML += `
+        <div class="bar-group">
+          <div class="bar" style="height:${pct}%;">
+            <span class="bar-value">${d.value.toLocaleString()}</span>
+          </div>
+          <span class="bar-label">${d.label}</span>
+        </div>
+      `;
+    });
+    initScrollAnimations();
+  </script>
+</body>
+</html>

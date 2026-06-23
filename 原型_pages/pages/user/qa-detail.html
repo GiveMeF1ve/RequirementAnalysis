@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问答详情 - 校务问答机器人</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        /* ===== 面包屑 ===== */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover { color: #0f172a; }
+
+        .breadcrumb .sep { color: #cbd5e1; }
+
+        .breadcrumb .current { color: #0f172a; font-weight: 500; }
+
+        /* ===== 问题区 ===== */
+        .qa-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 28px 32px;
+            margin-bottom: 20px;
+        }
+
+        .qa-title {
+            font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .qa-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .qa-meta .author {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .qa-meta .author-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .qa-meta .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .qa-meta .meta-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .qa-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .qa-tags .tag {
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f8fafc;
+            color: #475569;
+            cursor: default;
+            letter-spacing: 0.03em;
+        }
+
+        /* ===== 回答区 ===== */
+        .answer-section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 28px 32px;
+            margin-bottom: 20px;
+        }
+
+        .answer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .answer-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .answer-label .label-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: #f0fdf4;
+            color: #16a34a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-label .label-icon svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .answer-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            background: #f0fdf4;
+            color: #16a34a;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .answer-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #475569;
+        }
+
+        .answer-content p { margin-bottom: 12px; }
+        .answer-content p:last-child { margin-bottom: 0; }
+
+        .answer-content strong {
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .answer-content ul, .answer-content ol {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .answer-content li {
+            margin-bottom: 6px;
+        }
+
+        .answer-content .highlight-box {
+            background: #f8fafc;
+            border-left: 3px solid #2563eb;
+            padding: 12px 16px;
+            border-radius: 0 6px 6px 0;
+            margin: 16px 0;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        /* ===== 操作栏 ===== */
+        .answer-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn svg { width: 15px; height: 15px; }
+
+        .action-btn:hover {
+            border-color: #0f172a;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        .action-btn.liked {
+            border-color: #0f172a;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        .action-btn.disliked {
+            border-color: #b91c1c;
+            color: #b91c1c;
+            background: #fef2f2;
+        }
+
+        .action-btn.favorited {
+            border-color: #a16207;
+            color: #a16207;
+            background: #fefce8;
+        }
+
+        .action-spacer { flex: 1; }
+
+        .action-btn.danger-btn:hover {
+            border-color: #b91c1c;
+            color: #b91c1c;
+            background: #fef2f2;
+        }
+
+        /* ===== 评论区 ===== */
+        .comments-section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 28px 32px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .count {
+            background: #f8fafc;
+            color: #94a3b8;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* 评论输入 */
+        .comment-input-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .comment-input-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .comment-input-body { flex: 1; }
+
+        .comment-input-body textarea {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #0f172a;
+            resize: vertical;
+            min-height: 72px;
+            line-height: 1.6;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .comment-input-body textarea:focus {
+            outline: none;
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px rgba(17,17,17,0.06);
+        }
+
+        .comment-input-body textarea::placeholder { color: #94a3b8; }
+
+        .comment-input-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .comment-submit-btn {
+            padding: 7px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .comment-submit-btn:hover { background: #1d4ed8; }
+        .comment-submit-btn:active { transform: scale(0.97); }
+
+        /* 评论列表 */
+        .comment-list { list-style: none; }
+
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comment-item:last-child { border-bottom: none; }
+
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .comment-body { flex: 1; min-width: 0; }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .comment-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .comment-content {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .comment-footer {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .comment-like-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .comment-like-btn svg { width: 14px; height: 14px; }
+        .comment-like-btn:hover { color: #0f172a; }
+        .comment-like-btn.liked { color: #0f172a; }
+
+        .comment-reply-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .comment-reply-btn:hover { color: #0f172a; }
+
+        /* ===== 相关问答 ===== */
+        .related-section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 28px 32px;
+            margin-bottom: 20px;
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .related-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 16px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .related-card:hover {
+            border-color: #0f172a;
+        }
+
+        .related-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .related-card-excerpt {
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .related-card-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .related-card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .related-card-meta svg { width: 12px; height: 12px; }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .qa-card, .answer-section, .comments-section, .related-section {
+                padding: 20px;
+            }
+            .qa-title { font-size: 17px; }
+            .answer-actions { flex-wrap: wrap; }
+            .related-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+
+    <script src="../common.js"></script>
+    <script>
+        // ===== Mock 数据 =====
+        const qaData = {
+            1: {
+                title: '如何申请助学金？需要准备哪些材料？',
+                author: '张同学',
+                authorInitial: '张',
+                time: '2026-05-20 14:32',
+                views: 3286,
+                tags: ['助学金', '资助', '申请流程'],
+                category: '资助服务',
+                answer: `<p>助学金的申请流程及所需材料如下：</p>
+                    <p><strong>一、申请流程</strong></p>
+                    <ol>
+                        <li>登录校务系统，进入"助学金申请"模块</li>
+                        <li>填写个人基本信息及家庭经济情况</li>
+                        <li>上传相关证明材料</li>
+                        <li>提交后等待院系审核（约5个工作日）</li>
+                        <li>审核通过后，助学金将发放至绑定的银行卡</li>
+                    </ol>
+                    <p><strong>二、所需材料</strong></p>
+                    <ul>
+                        <li>身份证正反面扫描件</li>
+                        <li>家庭经济情况调查表（由生源地民政部门盖章）</li>
+                        <li>家庭收入证明或低保证明</li>
+                        <li>如特殊情况（如大病、单亲等），提供相关证明</li>
+                    </ul>
+                    <div class="highlight-box">
+                        提示：如有疑问，可前往学生事务中心（行政楼101）咨询，服务时间：工作日 8:30-17:00。申请截止日期通常为每学期开学后第3周。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 128,
+                dislikeCount: 3,
+                comments: [
+                    { name: '李同学', initial: '李', color: '#16a34a', content: '请问家庭经济情况调查表在哪下载？', time: '2026-05-20 16:10', likeCount: 12, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '经济情况调查表可在校务系统 → 助学服务 → 表格下载中获取，也可到行政楼101领取纸质版。', time: '2026-05-20 16:25', likeCount: 34, liked: false },
+                    { name: '王同学', initial: '王', color: '#a16207', content: '请问大二学生还能申请吗？去年没申请过。', time: '2026-05-21 09:15', likeCount: 8, liked: false },
+                    { name: '赵同学', initial: '赵', color: '#b91c1c', content: '去年申请通过了，今年还需要重新提交材料吗？', time: '2026-05-21 11:30', likeCount: 15, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '每年都需要重新提交申请。老生需在每学期开学第2周前完成申请，流程与新生一致。', time: '2026-05-21 12:00', likeCount: 22, liked: false },
+                ],
+                relatedIds: [2, 4, 5]
+            },
+            2: {
+                title: '宿舍怎么申请？可以选室友吗？',
+                author: '刘同学',
+                authorInitial: '刘',
+                time: '2026-05-19 10:08',
+                views: 2751,
+                tags: ['宿舍', '住宿', '后勤'],
+                category: '后勤服务',
+                answer: `<p><strong>新生宿舍申请：</strong></p>
+                    <ul>
+                        <li>每年8月15日-9月1日登录宿舍管理系统在线申请</li>
+                        <li>可选择宿舍类型（四人间/六人间）及意向室友</li>
+                        <li>四人间费用为1200元/学年，六人间为800元/学年</li>
+                    </ul>
+                    <p><strong>在读生调宿：</strong></p>
+                    <ul>
+                        <li>每学期末最后两周开放调宿申请</li>
+                        <li>通过"校务系统 → 后勤服务 → 宿舍调换"提交</li>
+                        <li>需双方宿舍长同意，并经宿管中心审批</li>
+                    </ul>
+                    <div class="highlight-box">
+                        选室友功能：新生可在申请时填写意向室友学号（需相互确认），系统将优先安排在同一宿舍。紧急需求请致电宿管中心：010-8888XXXX。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 96,
+                dislikeCount: 1,
+                comments: [
+                    { name: '陈同学', initial: '陈', color: '#1d4ed8', content: '请问四人间和六人间有什么区别？设施一样吗？', time: '2026-05-19 14:20', likeCount: 7, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '四人间和六人间的基本设施一致（床、书桌、衣柜、空调），四人间人均空间更大，有独立阳台。六人间性价比更高。', time: '2026-05-19 14:45', likeCount: 18, liked: false },
+                    { name: '孙同学', initial: '孙', color: '#b91c1c', content: '已经选了六人间，还能改成四人间吗？', time: '2026-05-20 08:30', likeCount: 5, liked: false },
+                    { name: '周同学', initial: '周', color: '#16a34a', content: '请问研究生有宿舍吗？还是需要自己租房？', time: '2026-05-20 15:40', likeCount: 23, liked: false },
+                ],
+                relatedIds: [1, 3, 5]
+            },
+            3: {
+                title: '课程注册错误（409）怎么解决？',
+                author: '吴同学',
+                authorInitial: '吴',
+                time: '2026-05-18 09:45',
+                views: 1892,
+                tags: ['课程注册', '选课', '教务'],
+                category: '教务服务',
+                answer: `<p>课程注册错误（常见代码409）的处理方法：</p>
+                    <p><strong>错误409：选课冲突</strong></p>
+                    <p>表示你选择的课程时间与已选课程冲突。建议查看个人课表，选择其他时间段。</p>
+                    <p><strong>其他常见错误代码：</strong></p>
+                    <ul>
+                        <li><strong>401</strong>：未满足先修课程要求 — 请确认是否已完成前置课程</li>
+                        <li><strong>403</strong>：选课人数已满 — 可联系开课学院申请加名额</li>
+                        <li><strong>404</strong>：课程不存在或已停开 — 请核实课程编号</li>
+                        <li><strong>500</strong>：系统繁忙 — 建议避开高峰时段（开学前3天）重试</li>
+                    </ul>
+                    <div class="highlight-box">
+                        如遇系统无法解决的问题，可前往学院教务办公室（各学院楼2层）或致电教务处：010-8888XXXX。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 75,
+                dislikeCount: 2,
+                comments: [
+                    { name: '郑同学', initial: '郑', color: '#a16207', content: '我遇到了403错误，联系了教务老师说可以让写一份加选申请表，但不知道在哪下载。', time: '2026-05-18 11:20', likeCount: 9, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '加选申请表可在校务系统 → 教务管理 → 表格下载中获取，填写后交由开课学院教务签字即可。', time: '2026-05-18 11:50', likeCount: 14, liked: false },
+                    { name: '林同学', initial: '林', color: '#1d4ed8', content: '选课系统高峰期太卡了，有没有什么技巧？', time: '2026-05-18 14:00', likeCount: 11, liked: false },
+                ],
+                relatedIds: [4, 1, 2]
+            },
+            4: {
+                title: '校园卡丢了怎么补办？补卡需要多久？',
+                author: '赵同学',
+                authorInitial: '赵',
+                time: '2026-05-17 16:22',
+                views: 2134,
+                tags: ['校园卡', '补办', '一卡通'],
+                category: '后勤服务',
+                answer: `<p><strong>校园卡补办流程：</strong></p>
+                    <ol>
+                        <li>立即挂失：通过校务系统或拨打校园卡中心电话挂失</li>
+                        <li>携带学生证/身份证至校园卡服务中心（图书馆一楼）</li>
+                        <li>缴纳补卡工本费（20元）</li>
+                        <li>现场制卡，立等可取（约5分钟）</li>
+                    </ol>
+                    <p><strong>注意事项：</strong></p>
+                    <ul>
+                        <li>挂失前产生的消费损失由持卡人承担</li>
+                        <li>补卡后原卡余额将在24小时内自动转移至新卡</li>
+                        <li>校园卡中心服务时间：周一至周五 8:00-17:00</li>
+                        <li>紧急挂失电话：010-8888XXXX</li>
+                    </ul>
+                    <div class="highlight-box">
+                        建议及时挂失！挂失后原卡立即失效，可有效防止盗刷。补卡完成后记得在食堂、图书馆等终端机上验证新卡是否正常。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 108,
+                dislikeCount: 0,
+                comments: [
+                    { name: '黄同学', initial: '黄', color: '#1d4ed8', content: '挂失后如果找到了原来的卡，可以解除挂失吗？', time: '2026-05-17 18:10', likeCount: 6, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '可以。携带原卡和身份证到服务中心即可解除挂失。但如果已经补办了新卡，原卡将自动注销，无法恢复。', time: '2026-05-17 18:30', likeCount: 19, liked: false },
+                    { name: '马同学', initial: '马', color: '#16a34a', content: '周末服务中心不开门吗？周末丢了卡怎么办？', time: '2026-05-18 10:05', likeCount: 13, liked: false },
+                    { name: '杨同学', initial: '杨', color: '#a16207', content: '请问补卡只能用现金吗？可以扫码支付吗？', time: '2026-05-18 13:40', likeCount: 4, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '支持微信、支付宝和现金支付。建议提前下载校园卡中心小程序，可在线挂失，无需到现场。', time: '2026-05-18 14:15', likeCount: 11, liked: false },
+                ],
+                relatedIds: [2, 3, 5]
+            },
+            5: {
+                title: '成绩单怎么打印？电子成绩单有效吗？',
+                author: '钱同学',
+                authorInitial: '钱',
+                time: '2026-05-16 11:08',
+                views: 1567,
+                tags: ['成绩单', '教务', '打印'],
+                category: '教务服务',
+                answer: `<p><strong>成绩单打印方式：</strong></p>
+                    <p><strong>1. 自助打印（推荐）</strong></p>
+                    <ul>
+                        <li>地点：教学楼A座一楼大厅自助服务区</li>
+                        <li>时间：每日 6:00-22:00</li>
+                        <li>免费额度：在校生每学期可免费打印5份</li>
+                    </ul>
+                    <p><strong>2. 人工打印</strong></p>
+                    <ul>
+                        <li>地点：教务处（行政楼206）</li>
+                        <li>时间：工作日 8:30-17:00</li>
+                        <li>适用于：往届生或需特殊格式的成绩单</li>
+                    </ul>
+                    <p><strong>3. 电子成绩单</strong></p>
+                    <ul>
+                        <li>路径：校务系统 → 教务管理 → 成绩查询 → 导出PDF</li>
+                        <li>电子成绩单带有官方电子印章，与纸质版同等效力</li>
+                        <li>可用于考研、求职、出国申请等正式场合</li>
+                    </ul>
+                    <div class="highlight-box">
+                        电子成绩单已获教育部认可，具有法律效力。如接收方要求纸质盖章版，可携带电子版到教务处加盖公章。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 87,
+                dislikeCount: 1,
+                comments: [
+                    { name: '许同学', initial: '许', color: '#b91c1c', content: '请问自助打印机支持打印盖章版吗？', time: '2026-05-16 14:50', likeCount: 8, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '自助打印机打印的是带有电子印章的版本。如需实体红章，需到教务处人工窗口办理。', time: '2026-05-16 15:10', likeCount: 16, liked: false },
+                    { name: '何同学', initial: '何', color: '#1d4ed8', content: '往届生可以在线申请邮寄成绩单吗？', time: '2026-05-17 09:30', likeCount: 10, liked: false },
+                ],
+                relatedIds: [3, 1, 4]
+            },
+            6: {
+                title: '心理咨询怎么预约？咨询内容会保密吗？',
+                author: '冯同学',
+                authorInitial: '冯',
+                time: '2026-05-15 13:20',
+                views: 986,
+                tags: ['心理咨询', '预约', '心理健康'],
+                category: '学生服务',
+                answer: `<p><strong>预约方式：</strong></p>
+                    <ol>
+                        <li>校务系统 → 学生服务 → 心理咨询预约（推荐）</li>
+                        <li>拨打预约热线：010-8888XXXX</li>
+                        <li>现场预约：学生活动中心三楼 301</li>
+                    </ol>
+                    <p><strong>服务时间：</strong></p>
+                    <ul>
+                        <li>周一至周五：9:00 - 12:00，14:00 - 17:00</li>
+                        <li>紧急情况可拨打24小时心理援助热线：010-8888XXXX</li>
+                    </ul>
+                    <p><strong>保密说明：</strong></p>
+                    <p>所有咨询内容严格保密，未经来访者同意，咨询师不会向任何第三方透露咨询内容。仅在来访者存在自伤或伤害他人风险时，咨询师会采取必要的危机干预措施。</p>
+                    <div class="highlight-box">
+                        首次咨询建议提前10分钟到达，填写基本信息表。每次咨询约50分钟。如有变动请提前24小时取消预约。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 65,
+                dislikeCount: 0,
+                comments: [
+                    { name: '韩同学', initial: '韩', color: '#1d4ed8', content: '请问咨询费用是多少？学生有优惠吗？', time: '2026-05-15 16:40', likeCount: 14, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '在校生享受免费心理咨询服务，无额外费用。这是学校为每位学生提供的福利。', time: '2026-05-15 17:00', likeCount: 28, liked: false },
+                    { name: '曹同学', initial: '曹', color: '#16a34a', content: '可以指定咨询师吗？', time: '2026-05-16 08:50', likeCount: 5, liked: false },
+                    { name: '魏同学', initial: '魏', color: '#a16207', content: '请问周末有咨询服务吗？', time: '2026-05-16 10:20', likeCount: 9, liked: false },
+                ],
+                relatedIds: [1, 5, 6]
+            },
+            7: {
+                title: '图书馆假期安排是什么？24小时自习室怎么进？',
+                author: '蒋同学',
+                authorInitial: '蒋',
+                time: '2026-05-14 10:30',
+                views: 1234,
+                tags: ['图书馆', '自习', '开放时间'],
+                category: '校园服务',
+                answer: `<p><strong>图书馆常规开放时间：</strong></p>
+                    <ul>
+                        <li>周一至周五：7:30 - 22:00</li>
+                        <li>周六至周日：8:00 - 21:00</li>
+                    </ul>
+                    <p><strong>假期安排：</strong></p>
+                    <ul>
+                        <li>寒暑假：另行通知（详见图书馆官网公告）</li>
+                        <li>国家法定节假日：9:00 - 17:00</li>
+                    </ul>
+                    <p><strong>24小时自习室：</strong></p>
+                    <ul>
+                        <li>位置：图书馆东侧一楼</li>
+                        <li>需刷校园卡进入</li>
+                        <li>提供充电插座和WiFi</li>
+                        <li>请保持安静，禁止饮食</li>
+                    </ul>
+                    <div class="highlight-box">
+                        更多信息请关注图书馆微信公众号"校园图书馆"，可查看实时座位预约和闭馆通知。
+                    </div>`,
+                liked: false,
+                disliked: false,
+                favorited: false,
+                likeCount: 72,
+                dislikeCount: 1,
+                comments: [
+                    { name: '沈同学', initial: '沈', color: '#b91c1c', content: '自习室需要预约吗？还是直接刷卡进？', time: '2026-05-14 12:10', likeCount: 6, liked: false },
+                    { name: '校务助手', initial: 'AI', color: '#475569', content: '24小时自习室直接刷校园卡进入即可，无需预约。普通阅览区可通过图书馆小程序提前预约座位。', time: '2026-05-14 12:30', likeCount: 15, liked: false },
+                    { name: '朱同学', initial: '朱', color: '#1d4ed8', content: '图书馆有热水供应吗？', time: '2026-05-15 09:00', likeCount: 3, liked: false },
+                ],
+                relatedIds: [5, 3, 6]
+            }
+        };
+
+        // ===== URL 参数读取 =====
+        const urlParams = new URLSearchParams(window.location.search);
+        const qaId = parseInt(urlParams.get('id')) || 1;
+        const qa = qaData[qaId] || qaData[1];
+
+        // ===== 渲染侧边栏和主区域 =====
+        renderSidebar('qa-list');
+
+        const app = document.querySelector('.app');
+        const main = document.createElement('div');
+        main.className = 'main';
+        app.appendChild(main);
+
+        // 顶栏（无在线状态）
+        renderTopbar('问答详情', { showStatus: false, rightHtml: `
+            <button onclick="history.back()" title="返回列表">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+            <button title="通知">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+            </button>
+            <div class="avatar">管</div>
+        ` });
+
+        // 构建内容区
+        const contentArea = document.createElement('div');
+        contentArea.className = 'content-area';
+
+        // 构建评论输入HTML
+        let commentInputHtml = `
+            <div class="comment-input-box">
+                <div class="comment-input-avatar">我</div>
+                <div class="comment-input-body">
+                    <textarea id="commentInput" placeholder="写下你的评论..." rows="3"></textarea>
+                    <div class="comment-input-footer">
+                        <button class="comment-submit-btn" onclick="submitComment()">发表评论</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 构建评论列表HTML
+        let commentListHtml = '<ul class="comment-list" id="commentList">';
+        qa.comments.forEach(function(c, i) {
+            commentListHtml += `
+                <li class="comment-item">
+                    <div class="comment-avatar" style="background:${c.color}">${c.initial}</div>
+                    <div class="comment-body">
+                        <div class="comment-header">
+                            <span class="comment-name">${c.name}</span>
+                            <span class="comment-time">${c.time}</span>
+                        </div>
+                        <div class="comment-content">${c.content}</div>
+                        <div class="comment-footer">
+                            <button class="comment-like-btn" onclick="toggleCommentLike(${i})" id="commentLike${i}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                                <span id="commentLikeCount${i}">${c.likeCount}</span>
+                            </button>
+                            <button class="comment-reply-btn" onclick="replyComment('${c.name}')">回复</button>
+                        </div>
+                    </div>
+                </li>
+            `;
+        });
+        commentListHtml += '</ul>';
+
+        // 构建相关问答HTML
+        let relatedHtml = '';
+        if (qa.relatedIds && qa.relatedIds.length > 0) {
+            relatedHtml = '<div class="related-section stagger-item"><div class="section-title">相关问答</div><div class="related-grid">';
+            qa.relatedIds.forEach(function(rid) {
+                const rq = qaData[rid];
+                if (rq) {
+                    relatedHtml += `
+                        <a class="related-card" href="qa-detail.html?id=${rid}">
+                            <div class="related-card-title">${rq.title}</div>
+                            <div class="related-card-excerpt">${rq.tags.join(' / ')}</div>
+                            <div class="related-card-meta">
+                                <span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    ${rq.views}
+                                </span>
+                                <span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                                    ${rq.likeCount}
+                                </span>
+                                <span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                                    ${rq.comments.length}
+                                </span>
+                            </div>
+                        </a>
+                    `;
+                }
+            });
+            relatedHtml += '</div></div>';
+        }
+
+        contentArea.innerHTML = `
+            <div class="breadcrumb">
+                <a href="../index.html">首页</a>
+                <span class="sep">/</span>
+                <a href="qa-list.html">热门问答</a>
+                <span class="sep">/</span>
+                <span class="current">${qa.title.length > 25 ? qa.title.substring(0, 25) + '...' : qa.title}</span>
+            </div>
+
+            <div class="qa-card stagger-item">
+                <div class="qa-title">${qa.title}</div>
+                <div class="qa-meta">
+                    <span class="author">
+                        <span class="author-avatar">${qa.authorInitial}</span>
+                        ${qa.author}
+                    </span>
+                    <span class="meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        ${qa.time}
+                    </span>
+                    <span class="meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        ${qa.views} 次浏览
+                    </span>
+                </div>
+                <div class="qa-tags">
+                    ${qa.tags.map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('')}
+                </div>
+            </div>
+
+            <div class="answer-section stagger-item">
+                <div class="answer-header">
+                    <div class="answer-label">
+                        <span class="label-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                        官方回答
+                    </div>
+                    <span class="answer-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        已认证
+                    </span>
+                </div>
+                <div class="answer-content">${qa.answer}</div>
+                <div class="answer-actions">
+                    <button class="action-btn" id="likeBtn" onclick="toggleLike()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                        <span id="likeCountText">${qa.likeCount}</span>
+                    </button>
+                    <button class="action-btn" id="dislikeBtn" onclick="toggleDislike()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3zm7-13h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg>
+                        <span id="dislikeCountText">${qa.dislikeCount}</span>
+                    </button>
+                    <button class="action-btn" id="favBtn" onclick="toggleFavorite()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+                        收藏
+                    </button>
+                    <div class="action-spacer"></div>
+                    <button class="action-btn" onclick="copyLink()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                        复制链接
+                    </button>
+                    <button class="action-btn danger-btn" onclick="reportContent()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                        举报
+                    </button>
+                </div>
+            </div>
+
+            <div class="comments-section stagger-item">
+                <div class="section-title">评论讨论 <span class="count">${qa.comments.length}</span></div>
+                ${commentInputHtml}
+                ${commentListHtml}
+            </div>
+
+            ${relatedHtml}
+        `;
+
+        main.appendChild(contentArea);
+        initScrollAnimations();
+
+        // ===== 交互逻辑 =====
+        function toggleLike() {
+            qa.liked = !qa.liked;
+            if (qa.liked) {
+                qa.disliked = false;
+                qa.likeCount++;
+            } else {
+                qa.likeCount--;
+            }
+            updateActionButtons();
+        }
+
+        function toggleDislike() {
+            qa.disliked = !qa.disliked;
+            if (qa.disliked) {
+                qa.liked = false;
+                qa.dislikeCount++;
+            } else {
+                qa.dislikeCount--;
+            }
+            updateActionButtons();
+        }
+
+        function toggleFavorite() {
+            qa.favorited = !qa.favorited;
+            updateActionButtons();
+            if (qa.favorited) {
+                showToast('已添加到收藏');
+            } else {
+                showToast('已取消收藏');
+            }
+        }
+
+        function updateActionButtons() {
+            const likeBtn = document.getElementById('likeBtn');
+            const dislikeBtn = document.getElementById('dislikeBtn');
+            const favBtn = document.getElementById('favBtn');
+
+            likeBtn.className = 'action-btn' + (qa.liked ? ' liked' : '');
+            document.getElementById('likeCountText').textContent = qa.likeCount;
+
+            dislikeBtn.className = 'action-btn' + (qa.disliked ? ' disliked' : '');
+            document.getElementById('dislikeCountText').textContent = qa.dislikeCount;
+
+            favBtn.className = 'action-btn' + (qa.favorited ? ' favorited' : '');
+            favBtn.querySelector('svg').setAttribute('fill', qa.favorited ? 'currentColor' : 'none');
+        }
+
+        function copyLink() {
+            const url = window.location.href;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(function() {
+                    showToast('链接已复制到剪贴板');
+                });
+            } else {
+                showToast('链接已复制到剪贴板');
+            }
+        }
+
+        function reportContent() {
+            showToast('举报已提交，感谢您的反馈');
+        }
+
+        function toggleCommentLike(index) {
+            const c = qa.comments[index];
+            c.liked = !c.liked;
+            if (c.liked) {
+                c.likeCount++;
+            } else {
+                c.likeCount--;
+            }
+            const btn = document.getElementById('commentLike' + index);
+            btn.className = 'comment-like-btn' + (c.liked ? ' liked' : '');
+            document.getElementById('commentLikeCount' + index).textContent = c.likeCount;
+        }
+
+        function replyComment(name) {
+            const input = document.getElementById('commentInput');
+            input.value = '@' + name + ' ';
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function submitComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('请输入评论内容');
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0') + ' ' +
+                String(now.getHours()).padStart(2, '0') + ':' +
+                String(now.getMinutes()).padStart(2, '0');
+
+            const comment = {
+                name: '我',
+                initial: '我',
+                color: '#2563eb',
+                content: text,
+                time: timeStr,
+                likeCount: 0,
+                liked: false
+            };
+            qa.comments.push(comment);
+
+            const list = document.getElementById('commentList');
+            const li = document.createElement('li');
+            li.className = 'comment-item';
+            const idx = qa.comments.length - 1;
+            li.innerHTML = `
+                <div class="comment-avatar" style="background:${comment.color}">${comment.initial}</div>
+                <div class="comment-body">
+                    <div class="comment-header">
+                        <span class="comment-name">${comment.name}</span>
+                        <span class="comment-time">${comment.time}</span>
+                    </div>
+                    <div class="comment-content">${comment.content}</div>
+                    <div class="comment-footer">
+                        <button class="comment-like-btn" onclick="toggleCommentLike(${idx})" id="commentLike${idx}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                            <span id="commentLikeCount${idx}">0</span>
+                        </button>
+                        <button class="comment-reply-btn" onclick="replyComment('${comment.name}')">回复</button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(li);
+
+            // 更新评论计数
+            document.querySelector('.comments-section .count').textContent = qa.comments.length;
+
+            input.value = '';
+            showToast('评论发表成功');
+            li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 输入框自动高度
+        document.getElementById('commentInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+        });
+    </script>
+</body>
+</html>

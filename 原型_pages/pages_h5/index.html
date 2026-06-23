@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H5移动端原型 - 校务问答机器人</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header h1 {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .page-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            justify-items: center;
+        }
+
+        .page-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .page-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .page-card .icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .page-card .icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .page-card .icon.blue { background: #eff6ff; color: #2563eb; }
+        .page-card .icon.green { background: #f0fdf4; color: #16a34a; }
+        .page-card .icon.purple { background: #f5f3ff; color: #7c3aed; }
+        .page-card .icon.orange { background: #fff7ed; color: #ea580c; }
+        .page-card .icon.pink { background: #fdf2f8; color: #db2777; }
+
+        .page-card h3 {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .page-card p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .footer p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>H5移动端原型</h1>
+            <p>校务问答机器人 - 学生/教师端移动应用</p>
+            <span class="badge">iPhone 14 Pro 尺寸</span>
+        </div>
+
+        <div class="page-grid">
+            <a href="login.html" class="page-card">
+                <div class="icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                </div>
+                <h3>登录页</h3>
+                <p>用户登录入口，支持师生端登录</p>
+            </a>
+
+            <a href="user/index.html" class="page-card">
+                <div class="icon green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </div>
+                <h3>智能问答</h3>
+                <p>核心对话界面，与AI助手交互</p>
+            </a>
+
+            <a href="user/qa-list.html" class="page-card">
+                <div class="icon purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <h3>热门问答</h3>
+                <p>浏览和搜索校园常见问题</p>
+            </a>
+
+            <a href="user/qa-detail.html" class="page-card">
+                <div class="icon orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                </div>
+                <h3>问答详情</h3>
+                <p>查看问题详情、官方回答和评论</p>
+            </a>
+
+            <a href="user/feedback.html" class="page-card">
+                <div class="icon pink">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </div>
+                <h3>评价反馈</h3>
+                <p>提交问题反馈和改进建议</p>
+            </a>
+
+            <a href="user/profile.html" class="page-card">
+                <div class="icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <h3>个人中心</h3>
+                <p>查看个人信息、历史记录和收藏</p>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>CQABS 校务问答机器人 · H5移动端原型</p>
+            <p style="margin-top:4px;">Give Me Five 团队 · 2026</p>
+        </div>
+    </div>
+</body>
+</html>

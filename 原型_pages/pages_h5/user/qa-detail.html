@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问答详情 - 校务问答机器人</title>
+    <link rel="stylesheet" href="../common-h5.css">
+</head>
+<body>
+    <div class="iphone-frame">
+        <div class="iphone-screen">
+            <div class="iphone-notch"></div>
+            <div class="iphone-status-bar">
+                <span class="status-time">9:41</span>
+                <div class="status-icons">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+                </div>
+            </div>
+
+            <div class="mobile-header">
+                <button onclick="history.back()" style="background:none;border:none;cursor:pointer;padding:6px;color:#2563eb;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <h1>问答详情</h1>
+                <div style="width:32px;"></div>
+            </div>
+
+            <div class="app-content" id="detailContent"></div>
+
+            <div class="mobile-tab-bar">
+                <a href="index.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    首页
+                </a>
+                <a href="qa-list.html" class="tab-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    问答
+                </a>
+                <a href="feedback.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                    反馈
+                </a>
+                <a href="profile.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 00-4-4H9a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    我的
+                </a>
+            </div>
+
+            <div class="iphone-home-indicator"></div>
+        </div>
+    </div>
+
+    <script>
+        const qaData = {
+            1: { title: '如何申请助学金？', author: '张同学', time: '05-20 14:32', views: 3286, tags: ['助学金', '资助'], answer: '<p><strong>申请流程：</strong></p><ol><li>登录校务系统，进入"助学金申请"模块</li><li>填写个人信息及家庭经济情况</li><li>上传证明材料</li><li>等待院系审核（约5个工作日）</li><li>审核通过后发放至银行卡</li></ol><p><strong>所需材料：</strong></p><ul><li>身份证扫描件</li><li>家庭经济情况调查表</li><li>收入证明</li></ul><div class="highlight-box">如有疑问，可前往学生事务中心（行政楼101）咨询。</div>', likeCount: 128, comments: [{ name: '李同学', initial: '李', color: '#16a34a', content: '调查表在哪下载？', time: '05-20 16:10', likeCount: 12 }], relatedIds: [2, 4] },
+            2: { title: '宿舍怎么申请？', author: '刘同学', time: '05-19 10:08', views: 2751, tags: ['宿舍', '住宿'], answer: '<p><strong>新生申请：</strong></p><ul><li>8月15日-9月1日在线申请</li><li>可选四人间/六人间及室友</li></ul><p><strong>在读生调宿：</strong></p><ul><li>每学期末最后两周开放</li></ul>', likeCount: 96, comments: [], relatedIds: [1, 3] },
+            3: { title: '课程注册错误409怎么解决？', author: '吴同学', time: '05-18 09:45', views: 1892, tags: ['课程注册', '教务'], answer: '<p><strong>错误409：选课冲突</strong></p><p>建议查看个人课表，选择其他时间段。</p><p><strong>其他错误：</strong></p><ul><li>401：先修课程要求</li><li>403：人数已满</li><li>404：课程不存在</li></ul>', likeCount: 75, comments: [], relatedIds: [1, 2] },
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const qaId = parseInt(urlParams.get('id')) || 1;
+        const qa = qaData[qaId] || qaData[1];
+
+        function renderDetail() {
+            const content = document.getElementById('detailContent');
+            let html = '<div class="qa-detail-page">';
+
+            html += `<div class="detail-card">
+                <div class="detail-title">${qa.title}</div>
+                <div class="detail-meta">
+                    <span class="author"><span class="author-avatar">${qa.author[0]}</span>${qa.author}</span>
+                    <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${qa.time}</span>
+                    <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${qa.views}</span>
+                </div>
+                <div class="detail-tags">${qa.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+            </div>`;
+
+            html += `<div class="answer-section">
+                <div class="answer-header">
+                    <div class="answer-label"><span class="label-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>官方回答</div>
+                    <span class="answer-check">已认证</span>
+                </div>
+                <div class="answer-content">${qa.answer}</div>
+                <div class="answer-actions">
+                    <button class="action-btn" onclick="this.classList.toggle('liked')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>${qa.likeCount}</button>
+                    <button class="action-btn" onclick="this.classList.toggle('favorited')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>收藏</button>
+                </div>
+            </div>`;
+
+            if (qa.comments.length > 0) {
+                html += `<div class="comments-section">
+                    <div class="section-title">评论 <span class="count">${qa.comments.length}</span></div>
+                    ${qa.comments.map(c => `<div class="comment-item">
+                        <div class="comment-avatar" style="background:${c.color}">${c.initial}</div>
+                        <div class="comment-body">
+                            <div class="comment-header"><span class="comment-name">${c.name}</span><span class="comment-time">${c.time}</span></div>
+                            <div class="comment-content">${c.content}</div>
+                        </div>
+                    </div>`).join('')}
+                </div>`;
+            }
+
+            html += '</div>';
+            content.innerHTML = html;
+        }
+
+        renderDetail();
+    </script>
+</body>
+</html>

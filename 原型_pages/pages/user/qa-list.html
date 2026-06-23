@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热门问答 - 校务问答机器人</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        .qa-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .qa-toolbar .search-bar {
+            flex: 1;
+            min-width: 240px;
+            margin-bottom: 0;
+        }
+
+        .qa-toolbar .search-bar input { height: 38px; }
+        .qa-toolbar .search-bar .btn { height: 38px; }
+
+        .sort-toggle {
+            display: flex;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .sort-toggle button {
+            padding: 7px 16px;
+            border: none;
+            background: white;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .sort-toggle button + button { border-left: 1px solid #e2e8f0; }
+        .sort-toggle button:hover { background: #f8fafc; color: #334155; }
+        .sort-toggle button.active { background: #2563eb; color: white; }
+        .sort-toggle button svg { width: 14px; height: 14px; }
+
+        .qa-filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .qa-stats { font-size: 12px; color: #94a3b8; flex-shrink: 0; }
+
+        .qa-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .qa-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px 24px;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .qa-card:hover { border-color: #0f172a; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+        .qa-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .qa-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .qa-card-title:hover { color: #475569; }
+
+        .qa-card-tag {
+            flex-shrink: 0;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            letter-spacing: 0.03em;
+        }
+
+        .qa-card-tag.tag-study { background: #eff6ff; color: #1d4ed8; }
+        .qa-card-tag.tag-life { background: #f0fdf4; color: #16a34a; }
+        .qa-card-tag.tag-academic { background: #fefce8; color: #a16207; }
+        .qa-card-tag.tag-finance { background: #fef2f2; color: #b91c1c; }
+        .qa-card-tag.tag-career { background: #f0f0ed; color: #475569; }
+
+        .qa-card-excerpt {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.7;
+            margin-bottom: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .qa-card-footer {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .qa-card-footer .stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .qa-card-footer .stat svg { width: 14px; height: 14px; }
+        .qa-card-footer .date { margin-left: auto; }
+
+        .qa-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .qa-empty svg { width: 56px; height: 56px; margin-bottom: 16px; color: #cbd5e1; }
+        .qa-empty p { font-size: 14px; margin-bottom: 6px; }
+        .qa-empty .hint { font-size: 12px; }
+
+        @media (max-width: 768px) {
+            .qa-toolbar { flex-direction: column; align-items: stretch; }
+            .qa-toolbar .search-bar { min-width: 0; }
+            .sort-toggle { align-self: flex-start; }
+            .qa-filter-row { flex-direction: column; align-items: flex-start; }
+            .qa-card { padding: 16px; }
+            .qa-card-header { flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+
+    <script src="../common.js"></script>
+    <script>
+        renderSidebar('qa-list');
+
+        const app = document.querySelector('.app');
+        const main = document.createElement('div');
+        main.className = 'main';
+        main.innerHTML = `
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2>热门问答</h2>
+                    <span class="status-text"><span class="status-dot"></span> 在线</span>
+                </div>
+                <div class="topbar-right">
+                    <button title="通知">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </button>
+                    <div class="avatar">管</div>
+                </div>
+            </header>
+            <div class="content-area" id="qaContent"></div>
+        `;
+        app.appendChild(main);
+
+        const qaData = [
+            { id: 1, title: '如何申请助学金？申请流程和时间节点是什么？', excerpt: '助学金的申请流程如下：登录校务系统，进入"助学金申请"模块，填写个人基本信息及家庭经济情况，上传相关证明材料（如家庭收入证明），提交后等待院系审核（约5个工作日），审核通过后助学金将发放至绑定的银行卡。', category: '财务', views: 2456, likes: 189, date: '2026-05-20' },
+            { id: 2, title: '宿舍申请流程及调宿注意事项', excerpt: '新生每年8月15日-9月1日登录宿舍管理系统在线申请，可选择宿舍类型（四人间/六人间）及意向室友。在读生调宿每学期末最后两周开放，通过"校务系统 - 后勤服务 - 宿舍调换"提交申请。', category: '生活', views: 1823, likes: 142, date: '2026-05-18' },
+            { id: 3, title: '课程注册错误代码409如何解决？', excerpt: '课程注册错误代码409表示选课冲突，即你选择的课程时间与已选课程冲突。建议查看个人课表，选择其他时间段。其他常见错误：401未满足先修课程要求，403选课人数已满，404课程不存在或已停开。', category: '教务', views: 1654, likes: 128, date: '2026-05-19' },
+            { id: 4, title: '校园卡丢失如何补办？需要哪些材料？', excerpt: '校园卡补办流程：立即通过校务系统或拨打校园卡中心电话挂失，携带学生证/身份证至校园卡服务中心（图书馆一楼），缴纳补卡工本费20元，现场制卡立等可取（约5分钟）。补卡后原卡余额将在24小时内自动转移。', category: '生活', views: 1432, likes: 95, date: '2026-05-17' },
+            { id: 5, title: '成绩单打印方式及电子版获取途径', excerpt: '自助打印地点在教学楼A座一楼大厅自助服务区，每日6:00-22:00，在校生可免费打印5份/学期。人工打印在教务处（行政楼206），工作日8:30-17:00。电子成绩单通过校务系统 - 教务管理 - 成绩查询 - 导出PDF获取。', category: '教务', views: 1287, likes: 110, date: '2026-05-16' },
+            { id: 6, title: '转专业申请条件与完整流程指南', excerpt: '转专业申请时间：每学年第一学期末（12月）发布通知，第二学期开学前两周提交申请。基本条件：已修课程全部合格无违纪记录，必修课平均绩点不低于2.5，转入专业有接收名额。流程包括原学院审批、目标学院考核（笔试/面试）。', category: '教务', views: 1156, likes: 98, date: '2026-05-15' },
+            { id: 7, title: '奖学金评选标准及各类奖学金金额一览', excerpt: '主要奖学金类别：国家奖学金8000元（年级前5%），国家励志奖学金5000元（品学兼优且家庭经济困难），校级一等奖学金3000元，校级二等奖学金2000元，单项奖学金1000元（竞赛、科研等）。评选时间：每学年秋季学期9月-11月。', category: '财务', views: 1098, likes: 132, date: '2026-05-14' },
+            { id: 8, title: '心理咨询预约方式及服务时间安排', excerpt: '预约方式：校务系统 - 学生服务 - 心理咨询预约，或拨打预约热线，或现场预约学生活动中心三楼301。服务时间：周一至周五9:00-12:00、14:00-17:00。紧急情况可拨打24小时心理援助热线。所有咨询严格保密。', category: '生活', views: 978, likes: 87, date: '2026-05-13' },
+            { id: 9, title: '选课阶段安排与选课系统操作说明', excerpt: '选课分为三个阶段：初选（第16周，不限容量抽签决定），补退选（开学第1-2周，先到先得），加选申请（第3周，需填写加选申请表）。选课系统通过校务系统 - 教务管理 - 选课中心进入。每学期选课学分上限为30学分。', category: '教务', views: 934, likes: 76, date: '2026-05-12' },
+            { id: 10, title: '学费缴纳方式有哪些？可以分期吗？', excerpt: '学费缴纳支持线上支付（推荐，微信、支付宝、银联）、银行代扣（将足额学费存入绑定银行卡自动划扣）以及现场缴费（财务处行政楼302，支持现金、银行卡、扫码）。缴费时间为每学期开学前两周。如有困难可申请缓缴或分期。', category: '财务', views: 867, likes: 64, date: '2026-05-11' },
+            { id: 11, title: '体测安排时间、测试项目及免测申请', excerpt: '体测每学年春季学期（3月-5月）进行，以班级为单位。测试项目包括身高体重、肺活量、50米跑、坐位体前屈、立定跳远、引体向上/仰卧起坐、800米/1000米。因伤病可凭医院证明至体育部（体育馆205）申请免测或缓测。', category: '学习', views: 812, likes: 58, date: '2026-05-10' },
+            { id: 12, title: '毕业资格审核流程及常见问题解答', excerpt: '毕业资格审核每学期第10周开始，需修满培养方案规定的全部学分且必修课全部合格。毕业流程包括提交毕业申请、学院初审、教务处终审、毕业答辩（部分专业）、学位评定委员会会议。学分不够可关注暑期课程或补修。', category: '教务', views: 756, likes: 71, date: '2026-05-09' },
+            { id: 13, title: '图书馆开放时间及24小时自习室使用说明', excerpt: '常规开放时间：周一至周五7:30-22:00，周六至周日8:00-21:00。图书馆东侧一楼设有24小时自习室，需刷校园卡进入。寒暑假及法定节假日时间另行通知。更多信息请关注图书馆微信公众号。', category: '生活', views: 698, likes: 52, date: '2026-05-08' },
+            { id: 14, title: '大学生就业指导中心提供哪些服务？', excerpt: '就业指导中心提供简历修改服务（每周三下午预约制）、模拟面试（每月两场，企业HR参与）、校园招聘会信息推送、就业政策咨询、三方协议办理指导。中心位于学生活动中心二楼201室，服务时间工作日8:30-17:00。', category: '就业', views: 623, likes: 45, date: '2026-05-07' },
+            { id: 15, title: '暑期实习招聘信息如何获取？', excerpt: '暑期实习招聘信息获取途径：关注校务系统就业板块 - 实习信息专栏，订阅就业指导中心微信公众号获取推送，参加每年4月举办的春季实习专场招聘会，以及各学院组织的行业分享会和企业宣讲会。部分知名企业会提前在就业系统发布内推码。', category: '就业', views: 548, likes: 39, date: '2026-05-06' }
+        ];
+
+        let currentCategory = '全部';
+        let currentSort = 'hot';
+        let searchQuery = '';
+        let currentPage = 1;
+        const PAGE_SIZE = 5;
+
+        const categoryMap = { '学习': 'tag-study', '生活': 'tag-life', '教务': 'tag-academic', '财务': 'tag-finance', '就业': 'tag-career' };
+
+        function getFilteredData() {
+            let list = qaData.filter(item => {
+                const matchCategory = currentCategory === '全部' || item.category === currentCategory;
+                const matchSearch = !searchQuery || item.title.includes(searchQuery) || item.excerpt.includes(searchQuery);
+                return matchCategory && matchSearch;
+            });
+            if (currentSort === 'hot') { list.sort((a, b) => b.views - a.views); }
+            else { list.sort((a, b) => new Date(b.date) - new Date(a.date)); }
+            return list;
+        }
+
+        function render() {
+            const content = document.getElementById('qaContent');
+            const filtered = getFilteredData();
+            const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+            const pageData = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+            let html = '';
+
+            html += `
+                <div class="qa-toolbar">
+                    <div class="search-bar">
+                        <input type="text" id="qaSearchInput" placeholder="搜索问答内容..." value="${searchQuery}" onkeydown="if(event.key==='Enter'){doSearch();}">
+                        <button class="btn btn-primary" onclick="doSearch()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                            </svg>
+                            搜索
+                        </button>
+                    </div>
+                    <div class="sort-toggle">
+                        <button class="${currentSort === 'hot' ? 'active' : ''}" onclick="setSort('hot')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            热度排序
+                        </button>
+                        <button class="${currentSort === 'new' ? 'active' : ''}" onclick="setSort('new')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            最新排序
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const categories = ['全部', '学习', '生活', '教务', '财务', '就业'];
+            html += `
+                <div class="qa-filter-row">
+                    <div class="filter-tabs">
+                        ${categories.map(c => `<button class="filter-tab${c === currentCategory ? ' active' : ''}" onclick="setCategory('${c}')">${c}</button>`).join('')}
+                    </div>
+                    <div class="qa-stats">共 ${filtered.length} 条问答</div>
+                </div>
+            `;
+
+            if (pageData.length === 0) {
+                html += `<div class="qa-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M8 11h6"/></svg><p>没有找到相关问答</p><div class="hint">请尝试其他关键词或切换分类</div></div>`;
+            } else {
+                html += '<div class="qa-list">';
+                pageData.forEach(item => {
+                    html += `
+                        <a class="qa-card stagger-item" href="qa-detail.html?id=${item.id}">
+                            <div class="qa-card-header">
+                                <div class="qa-card-title">${item.title}</div>
+                                <span class="qa-card-tag ${categoryMap[item.category] || ''}">${item.category}</span>
+                            </div>
+                            <div class="qa-card-excerpt">${item.excerpt}</div>
+                            <div class="qa-card-footer">
+                                <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${formatCount(item.views)} 浏览</span>
+                                <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>${formatCount(item.likes)}</span>
+                                <span class="date">${item.date}</span>
+                            </div>
+                        </a>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            if (totalPages > 1) {
+                html += '<div class="pagination">';
+                html += `<button ${currentPage <= 1 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">上一页</button>`;
+                for (let i = 1; i <= totalPages; i++) {
+                    html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+                }
+                html += `<button ${currentPage >= totalPages ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">下一页</button>`;
+                html += '</div>';
+            }
+
+            content.innerHTML = html;
+            initScrollAnimations();
+        }
+
+        function formatCount(n) {
+            if (n >= 10000) return (n / 10000).toFixed(1) + 'w';
+            if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+            return n.toString();
+        }
+
+        function setCategory(cat) { currentCategory = cat; currentPage = 1; render(); }
+        function setSort(sort) { currentSort = sort; currentPage = 1; render(); }
+        function doSearch() {
+            const input = document.getElementById('qaSearchInput');
+            searchQuery = input ? input.value.trim() : '';
+            currentPage = 1;
+            render();
+        }
+        function goPage(page) { currentPage = page; render(); document.getElementById('qaContent').scrollTop = 0; }
+
+        render();
+    </script>
+</body>
+</html>

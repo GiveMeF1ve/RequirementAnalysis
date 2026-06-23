@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热门问答 - 校务问答机器人</title>
+    <link rel="stylesheet" href="../common-h5.css">
+</head>
+<body>
+    <div class="iphone-frame">
+        <div class="iphone-screen">
+            <div class="iphone-notch"></div>
+            <div class="iphone-status-bar">
+                <span class="status-time">9:41</span>
+                <div class="status-icons">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+                </div>
+            </div>
+
+            <div class="mobile-header">
+                <h1>热门问答</h1>
+                <div class="mobile-header-actions">
+                    <button title="通知">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="app-content" id="qaContent"></div>
+
+            <div class="mobile-tab-bar">
+                <a href="index.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    首页
+                </a>
+                <a href="qa-list.html" class="tab-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    问答
+                </a>
+                <a href="feedback.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                    反馈
+                </a>
+                <a href="profile.html" class="tab-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 00-4-4H9a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    我的
+                </a>
+            </div>
+
+            <div class="iphone-home-indicator"></div>
+        </div>
+    </div>
+
+    <script>
+        const qaData = [
+            { id: 1, title: '如何申请助学金？', excerpt: '登录校务系统，进入"助学金申请"模块，填写信息并上传证明材料。', category: '财务', views: 2456, likes: 189, date: '05-20' },
+            { id: 2, title: '宿舍申请流程及调宿注意事项', excerpt: '新生每年8月15日-9月1日在线申请，可选四人间/六人间。', category: '生活', views: 1823, likes: 142, date: '05-18' },
+            { id: 3, title: '课程注册错误代码409如何解决？', excerpt: '错误409表示选课冲突，建议查看个人课表选择其他时间段。', category: '教务', views: 1654, likes: 128, date: '05-19' },
+            { id: 4, title: '校园卡丢失如何补办？', excerpt: '立即挂失，携带证件至服务中心（图书馆一楼），缴费20元即可补办。', category: '生活', views: 1432, likes: 95, date: '05-17' },
+            { id: 5, title: '成绩单打印方式', excerpt: '自助打印：教学楼A座一楼，每日6:00-22:00。电子版可在线导出。', category: '教务', views: 1287, likes: 110, date: '05-16' },
+            { id: 6, title: '转专业申请条件与流程', excerpt: '每学年第一学期末发布通知，需课程全部合格且绩点≥2.5。', category: '教务', views: 1156, likes: 98, date: '05-15' },
+            { id: 7, title: '奖学金评选标准及金额', excerpt: '国家奖学金8000元，励志5000元，校级一等3000元。', category: '财务', views: 1098, likes: 132, date: '05-14' },
+            { id: 8, title: '心理咨询预约方式', excerpt: '可通过校务系统或拨打热线预约，服务时间周一至周五。', category: '生活', views: 978, likes: 87, date: '05-13' },
+            { id: 9, title: '选课阶段安排', excerpt: '初选（第16周）→补退选（开学1-2周）→加选（第3周）。', category: '教务', views: 934, likes: 76, date: '05-12' },
+            { id: 10, title: '学费缴纳方式', excerpt: '支持线上支付（微信/支付宝/银联）、银行代扣、现场缴费。', category: '财务', views: 867, likes: 64, date: '05-11' },
+        ];
+
+        let currentCategory = '全部';
+        let currentSort = 'hot';
+        let searchQuery = '';
+        let currentPage = 1;
+        const PAGE_SIZE = 6;
+
+        const categoryMap = { '生活': 'tag-life', '教务': 'tag-academic', '财务': 'tag-finance' };
+
+        function getFilteredData() {
+            let list = qaData.filter(item => {
+                const matchCategory = currentCategory === '全部' || item.category === currentCategory;
+                const matchSearch = !searchQuery || item.title.includes(searchQuery) || item.excerpt.includes(searchQuery);
+                return matchCategory && matchSearch;
+            });
+            if (currentSort === 'hot') list.sort((a, b) => b.views - a.views);
+            else list.sort((a, b) => new Date(b.date) - new Date(a.date));
+            return list;
+        }
+
+        function render() {
+            const content = document.getElementById('qaContent');
+            const filtered = getFilteredData();
+            const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+            const pageData = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+            let html = '<div class="qa-list-page">';
+
+            html += `<div class="search-box"><input type="text" id="qaSearchInput" placeholder="搜索问答..." value="${searchQuery}" onkeydown="if(event.key==='Enter')doSearch();"></div>`;
+
+            html += `<div class="sort-toggle">
+                <button class="${currentSort === 'hot' ? 'active' : ''}" onclick="setSort('hot')">热度</button>
+                <button class="${currentSort === 'new' ? 'active' : ''}" onclick="setSort('new')">最新</button>
+            </div>`;
+
+            const categories = ['全部', '生活', '教务', '财务'];
+            html += `<div class="filter-tabs">${categories.map(c => `<button class="filter-tab${c === currentCategory ? ' active' : ''}" onclick="setCategory('${c}')">${c}</button>`).join('')}</div>`;
+            html += `<div class="qa-stats">共 ${filtered.length} 条问答</div>`;
+
+            if (pageData.length === 0) {
+                html += '<div style="text-align:center;padding:50px;color:#94a3b8;">没有找到相关问答</div>';
+            } else {
+                pageData.forEach(item => {
+                    html += `<a class="qa-card" href="qa-detail.html?id=${item.id}">
+                        <div class="qa-card-header">
+                            <div class="qa-card-title">${item.title}</div>
+                            <span class="qa-card-tag ${categoryMap[item.category] || ''}">${item.category}</span>
+                        </div>
+                        <div class="qa-card-excerpt">${item.excerpt}</div>
+                        <div class="qa-card-footer">
+                            <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${item.views}</span>
+                            <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>${item.likes}</span>
+                            <span class="date">${item.date}</span>
+                        </div>
+                    </a>`;
+                });
+            }
+
+            if (totalPages > 1) {
+                html += '<div class="pagination">';
+                html += `<button ${currentPage <= 1 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">上一页</button>`;
+                for (let i = 1; i <= totalPages; i++) {
+                    html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+                }
+                html += `<button ${currentPage >= totalPages ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">下一页</button>`;
+                html += '</div>';
+            }
+
+            html += '</div>';
+            content.innerHTML = html;
+        }
+
+        function setCategory(cat) { currentCategory = cat; currentPage = 1; render(); }
+        function setSort(sort) { currentSort = sort; currentPage = 1; render(); }
+        function doSearch() {
+            searchQuery = document.getElementById('qaSearchInput').value.trim();
+            currentPage = 1;
+            render();
+        }
+        function goPage(page) { currentPage = page; render(); }
+
+        render();
+    </script>
+</body>
+</html>

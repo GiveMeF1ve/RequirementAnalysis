@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库管理 - 校务问答机器人</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        /* 页面特定样式 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            font-family: var(--font-serif);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-900);
+            letter-spacing: -0.02em;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--gray-700);
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .table-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background: var(--gray-50);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .data-table td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: var(--gray-50);
+        }
+
+        .checkbox-cell {
+            width: 40px;
+        }
+
+        .keyword-cell {
+            font-weight: 500;
+            color: var(--gray-800);
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .answer-cell {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .heat-cell {
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .actions-cell {
+            width: 100px;
+        }
+
+        .action-btn {
+            padding: 5px 8px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: var(--gray-400);
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+
+        .action-btn.edit:hover {
+            color: var(--primary);
+        }
+
+        .action-btn.delete:hover {
+            color: var(--danger);
+        }
+
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .pagination-wrapper {
+            padding: 16px 20px;
+            border-top: 1px solid var(--gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            font-size: 13px;
+            color: var(--gray-500);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-400);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* 模态框样式 */
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                max-width: none;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+
+    <script src="../common.js"></script>
+    <script>
+        // 模拟数据
+        const mockData = [
+            { id: 1, keyword: '助学金', answer: '助学金申请需要提交家庭经济困难证明、成绩单等材料，每年9月开放申请，10月评审公示。', category: '资助服务', heat: 95 },
+            { id: 2, keyword: '宿舍', answer: '宿舍分配按学院和年级统一安排，四人间为主，配备空调、独立卫浴。申请调换需提交书面申请。', category: '后勤管理', heat: 88 },
+            { id: 3, keyword: '课程注册', answer: '课程注册每学期初进行，通过教务系统在线完成。必修课自动预选，选修课需手动选课。', category: '教务管理', heat: 82 },
+            { id: 4, keyword: '成绩查询', answer: '成绩可通过教务系统查询，每学期末公布。如有疑问可在公布后5个工作日内申请复查。', category: '教务管理', heat: 79 },
+            { id: 5, keyword: '图书馆', answer: '图书馆开放时间：周一至周日8:00-22:00。借书需校园卡，每本可借30天，可续借一次。', category: '后勤管理', heat: 76 },
+            { id: 6, keyword: '奖学金', answer: '奖学金分为国家奖学金、校级奖学金和企业奖学金，每学期评选一次，按综合测评成绩排名。', category: '资助服务', heat: 85 },
+            { id: 7, keyword: '请假', answer: '请假需通过辅导员审批，病假需附医院证明。3天以内辅导员批准，3天以上需学院审批。', category: '学生事务', heat: 72 },
+            { id: 8, keyword: '转专业', answer: '转专业申请在大一第二学期进行，需满足GPA要求并通过接收学院考核。每人限申请一次。', category: '教务管理', heat: 68 },
+            { id: 9, keyword: '校园卡', answer: '校园卡遗失可在线挂失或到卡务中心办理。补办需携带身份证，工本费20元，3个工作日领取。', category: '后勤管理', heat: 65 },
+            { id: 10, keyword: '实习', answer: '实习安排在大三暑假，需提前一个月提交实习申请。校级合作单位优先分配，也可自主联系。', category: '就业指导', heat: 62 },
+            { id: 11, keyword: '毕业论文', answer: '毕业论文开题在大四第一学期，需通过查重检测（重复率<30%）。答辩安排在5月中旬。', category: '教务管理', heat: 70 },
+            { id: 12, keyword: '社团', answer: '社团招新在每年9月，可在学生活动中心现场报名或通过线上系统申请。每人限加3个社团。', category: '学生活动', heat: 58 },
+            { id: 13, keyword: '心理咨询', answer: '心理咨询中心提供免费咨询服务，可通过电话或线上预约。首次咨询需填写心理评估量表。', category: '学生事务', heat: 55 },
+            { id: 14, keyword: '食堂', answer: '食堂营业时间：早餐7:00-9:00，午餐11:00-13:00，晚餐17:00-19:00。支持校园卡和手机支付。', category: '后勤管理', heat: 78 }
+        ];
+
+        // 分类列表
+        const categories = ['全部', '教务管理', '资助服务', '后勤管理', '学生事务', '就业指导', '学生活动'];
+
+        // 当前状态
+        let currentPage = 1;
+        const pageSize = 10;
+        let filteredData = [...mockData];
+        let selectedIds = new Set();
+        let editingId = null;
+
+        // 初始化页面
+        function init() {
+            renderSidebar('admin-knowledge');
+            renderMain();
+            setupEventListeners();
+            renderTable();
+        }
+
+        // 渲染主内容区
+        function renderMain() {
+            const main = document.createElement('div');
+            main.className = 'main';
+            main.innerHTML = `
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <h2>知识库管理</h2>
+                        <span class="status-text"><span class="status-dot"></span> 在线</span>
+                    </div>
+                    <div class="topbar-right">
+                        <button title="通知">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        </button>
+                        <div class="avatar">管</div>
+                    </div>
+                </header>
+                <div class="content-area">
+                    <div class="action-bar">
+                        <input type="text" id="searchInput" class="form-control search-input" placeholder="搜索关键词...">
+                        <select id="categoryFilter" class="filter-select">
+                            ${categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-primary" onclick="openModal()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                            新增
+                        </button>
+                        <button class="btn btn-danger" onclick="batchDelete()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                            </svg>
+                            批量删除
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper stagger-item">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-cell">
+                                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)">
+                                    </th>
+                                    <th>关键词</th>
+                                    <th>答案摘要</th>
+                                    <th>分类</th>
+                                    <th>热度</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                            </tbody>
+                        </table>
+
+                        <div class="pagination-wrapper">
+                            <div class="pagination-info" id="paginationInfo"></div>
+                            <div class="pagination" id="pagination"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelector('.app').appendChild(main);
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageData = filteredData.slice(start, end);
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
+                                </svg>
+                                <p>暂无数据</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = pageData.map(item => `
+                    <tr data-id="${item.id}">
+                        <td class="checkbox-cell">
+                            <input type="checkbox" class="row-checkbox" value="${item.id}" ${selectedIds.has(item.id) ? 'checked' : ''} onchange="toggleSelect(${item.id}, this.checked)">
+                        </td>
+                        <td class="keyword-cell">${item.keyword}</td>
+                        <td class="answer-cell">${item.answer}</td>
+                        <td><span class="category-badge">${item.category}</span></td>
+                        <td class="heat-cell">${item.heat}</td>
+                        <td class="actions-cell">
+                            <button class="action-btn edit" title="编辑" onclick="openModal(${item.id})">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                            </button>
+                            <button class="action-btn delete" title="删除" onclick="deleteItem(${item.id})">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            updatePagination();
+            updateSelectAllCheckbox();
+        }
+
+        // 更新分页
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            const paginationInfo = document.getElementById('paginationInfo');
+            const pagination = document.getElementById('pagination');
+
+            paginationInfo.textContent = `共 ${filteredData.length} 条记录，第 ${currentPage}/${totalPages || 1} 页`;
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = `<button ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">上一页</button>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    html += `<button disabled>...</button>`;
+                }
+            }
+
+            html += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">下一页</button>`;
+
+            pagination.innerHTML = html;
+        }
+
+        // 跳转页面
+        function goToPage(page) {
+            currentPage = page;
+            renderTable();
+        }
+
+        // 搜索和筛选
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterData);
+            document.getElementById('categoryFilter').addEventListener('change', filterData);
+        }
+
+        function filterData() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+
+            filteredData = mockData.filter(item => {
+                const matchSearch = item.keyword.includes(search) || item.answer.includes(search);
+                const matchCategory = category === '全部' || item.category === category;
+                return matchSearch && matchCategory;
+            });
+
+            currentPage = 1;
+            selectedIds.clear();
+            renderTable();
+        }
+
+        // 全选/取消全选
+        function toggleSelectAll(checked) {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageData = filteredData.slice(start, end);
+
+            checkboxes.forEach((checkbox, index) => {
+                checkbox.checked = checked;
+                const id = pageData[index].id;
+                if (checked) {
+                    selectedIds.add(id);
+                } else {
+                    selectedIds.delete(id);
+                }
+            });
+        }
+
+        // 切换单个选择
+        function toggleSelect(id, checked) {
+            if (checked) {
+                selectedIds.add(id);
+            } else {
+                selectedIds.delete(id);
+            }
+            updateSelectAllCheckbox();
+        }
+
+        // 更新全选复选框状态
+        function updateSelectAllCheckbox() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            const checkedCount = document.querySelectorAll('.row-checkbox:checked').length;
+
+            selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+            selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+        }
+
+        // 打开模态框
+        function openModal(id = null) {
+            editingId = id;
+            const item = id ? mockData.find(i => i.id === id) : null;
+
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3>${id ? '编辑知识' : '新增知识'}</h3>
+                        <button class="modal-close" onclick="closeModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>关键词 *</label>
+                            <input type="text" id="modalKeyword" class="form-control" placeholder="请输入关键词" value="${item ? item.keyword : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>答案 *</label>
+                            <textarea id="modalAnswer" class="form-control" placeholder="请输入答案内容" rows="4">${item ? item.answer : ''}</textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>分类 *</label>
+                                <select id="modalCategory" class="form-control">
+                                    ${categories.slice(1).map(c => `<option value="${c}" ${item && item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>热度权重</label>
+                                <input type="number" id="modalHeat" class="form-control" placeholder="0-100" min="0" max="100" value="${item ? item.heat : '50'}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn" onclick="closeModal()">取消</button>
+                        <button class="btn btn-primary" onclick="saveItem()">保存</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+            setTimeout(() => overlay.classList.add('active'), 10);
+
+            // 点击遮罩关闭
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                }
+            });
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            const overlay = document.querySelector('.modal-overlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+                setTimeout(() => overlay.remove(), 200);
+            }
+            editingId = null;
+        }
+
+        // 保存项目
+        function saveItem() {
+            const keyword = document.getElementById('modalKeyword').value.trim();
+            const answer = document.getElementById('modalAnswer').value.trim();
+            const category = document.getElementById('modalCategory').value;
+            const heat = parseInt(document.getElementById('modalHeat').value) || 50;
+
+            if (!keyword) {
+                showToast('请输入关键词');
+                return;
+            }
+
+            if (!answer) {
+                showToast('请输入答案内容');
+                return;
+            }
+
+            if (editingId) {
+                // 编辑
+                const index = mockData.findIndex(i => i.id === editingId);
+                if (index !== -1) {
+                    mockData[index] = { ...mockData[index], keyword, answer, category, heat };
+                    showToast('编辑成功');
+                }
+            } else {
+                // 新增
+                const newId = Math.max(...mockData.map(i => i.id)) + 1;
+                mockData.unshift({ id: newId, keyword, answer, category, heat });
+                showToast('新增成功');
+            }
+
+            closeModal();
+            filterData();
+        }
+
+        // 删除项目
+        function deleteItem(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                const index = mockData.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    mockData.splice(index, 1);
+                    selectedIds.delete(id);
+                    showToast('删除成功');
+                    filterData();
+                }
+            }
+        }
+
+        // 批量删除
+        function batchDelete() {
+            if (selectedIds.size === 0) {
+                showToast('请先选择要删除的记录');
+                return;
+            }
+
+            if (confirm(`确定要删除选中的 ${selectedIds.size} 条记录吗？`)) {
+                selectedIds.forEach(id => {
+                    const index = mockData.findIndex(i => i.id === id);
+                    if (index !== -1) {
+                        mockData.splice(index, 1);
+                    }
+                });
+
+                selectedIds.clear();
+                showToast('批量删除成功');
+                filterData();
+            }
+        }
+
+        // 初始化
+        init();
+        initScrollAnimations();
+    </script>
+</body>
+</html>

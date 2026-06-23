@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内容审核 - 管理后台</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .table-count {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        .data-table th {
+            background: var(--gray-50);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .data-table td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: var(--gray-50);
+        }
+
+        .text-truncate {
+            max-width: 280px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .author-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .author-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .author-name {
+            font-size: 13px;
+            color: var(--gray-800);
+        }
+
+        .related-qa {
+            font-size: 12px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .related-qa:hover {
+            text-decoration: underline;
+        }
+
+        .time-cell {
+            font-size: 12px;
+            color: var(--gray-400);
+            white-space: nowrap;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-approve {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .btn-approve:hover {
+            background: #dcfce7;
+        }
+
+        .btn-reject {
+            background: #fefce8;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .btn-reject:hover {
+            background: #fef9c3;
+        }
+
+        .btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        .btn-process {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-process:hover {
+            background: #dbeafe;
+        }
+
+        .btn-resolve {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .btn-resolve:hover {
+            background: #dcfce7;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .type-badge.suggestion {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .type-badge.bug {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .type-badge.question {
+            background: #fefce8;
+            color: #d97706;
+        }
+
+        .type-badge.praise {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-400);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        @media (max-width: 1024px) {
+            .data-table {
+                font-size: 12px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 12px;
+            }
+
+            .text-truncate {
+                max-width: 180px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filter-tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 8px;
+            }
+
+            .filter-tab {
+                flex-shrink: 0;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+
+            .data-table {
+                min-width: 700px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+
+    <script src="../common.js"></script>
+    <script>
+        // 渲染侧边栏
+        renderSidebar('admin-review');
+
+        // 渲染主区域
+        const app = document.querySelector('.app');
+        app.insertAdjacentHTML('beforeend', `
+            <div class="main">
+                <!-- 内容区 -->
+                <div class="content-area">
+                    <!-- 选项卡 -->
+                    <div class="filter-tabs" id="reviewTabs">
+                        <button class="filter-tab active" data-tab="comments">评论审核</button>
+                        <button class="filter-tab" data-tab="feedback">反馈处理</button>
+                    </div>
+
+                    <!-- 评论审核内容 -->
+                    <div class="tab-content active" id="comments-tab">
+                        <div class="table-wrapper stagger-item">
+                            <div class="table-header">
+                                <span class="table-title">待审核评论</span>
+                                <span class="table-count" id="comments-count">8 条记录</span>
+                            </div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>评论内容</th>
+                                        <th>作者</th>
+                                        <th>相关问答</th>
+                                        <th>时间</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comments-table">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 反馈处理内容 -->
+                    <div class="tab-content" id="feedback-tab">
+                        <div class="table-wrapper stagger-item">
+                            <div class="table-header">
+                                <span class="table-title">用户反馈</span>
+                                <span class="table-count" id="feedback-count">8 条记录</span>
+                            </div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>反馈内容</th>
+                                        <th>类型</th>
+                                        <th>提交者</th>
+                                        <th>时间</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="feedback-table">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        // 渲染顶栏
+        renderTopbar('内容审核');
+
+        // 模拟数据 - 评论
+        const commentsData = [
+            { id: 1, content: '请问助学金什么时候发放？', author: '张同学', relatedQa: '助学金申请流程', time: '2026-05-22 14:30', status: 'pending' },
+            { id: 2, content: '宿舍空调坏了怎么报修？', author: '李同学', relatedQa: '宿舍设施报修', time: '2026-05-22 10:15', status: 'pending' },
+            { id: 3, content: '课程注册系统一直进不去', author: '王同学', relatedQa: '课程注册常见问题', time: '2026-05-21 16:45', status: 'approved' },
+            { id: 4, content: '图书馆开放时间是几点到几点？', author: '赵同学', relatedQa: '图书馆使用指南', time: '2026-05-21 09:20', status: 'pending' },
+            { id: 5, content: '转专业需要满足什么条件？', author: '刘同学', relatedQa: '转专业政策说明', time: '2026-05-20 15:30', status: 'rejected' },
+            { id: 6, content: '食堂营业时间到几点？', author: '陈同学', relatedQa: '校园生活服务', time: '2026-05-20 12:10', status: 'pending' },
+            { id: 7, content: '奖学金评定标准是什么？', author: '孙同学', relatedQa: '奖学金评定流程', time: '2026-05-19 11:25', status: 'approved' },
+            { id: 8, content: '实习学分怎么计算？', author: '周同学', relatedQa: '实习管理规定', time: '2026-05-19 08:40', status: 'pending' }
+        ];
+
+        // 模拟数据 - 反馈
+        const feedbackData = [
+            { id: 1, content: '建议增加更多常见问题分类', type: 'suggestion', submitter: '张同学', time: '2026-05-22 16:00', status: 'pending' },
+            { id: 2, content: '机器人回答不够准确', type: 'bug', submitter: '李同学', time: '2026-05-22 13:20', status: 'processing' },
+            { id: 3, content: '如何查询成绩？', type: 'question', submitter: '王同学', time: '2026-05-21 17:30', status: 'resolved' },
+            { id: 4, content: '服务很贴心，回答很及时', type: 'praise', submitter: '赵同学', time: '2026-05-21 10:45', status: 'pending' },
+            { id: 5, content: '希望支持语音输入', type: 'suggestion', submitter: '刘同学', time: '2026-05-20 14:15', status: 'pending' },
+            { id: 6, content: '界面加载太慢了', type: 'bug', submitter: '陈同学', time: '2026-05-20 09:30', status: 'processing' },
+            { id: 7, content: '请问如何申请缓考？', type: 'question', submitter: '孙同学', time: '2026-05-19 16:50', status: 'resolved' },
+            { id: 8, content: '回答内容很全面，点赞！', type: 'praise', submitter: '周同学', time: '2026-05-19 11:00', status: 'pending' }
+        ];
+
+        // 渲染评论表格
+        function renderComments() {
+            const tbody = document.getElementById('comments-table');
+            const countEl = document.getElementById('comments-count');
+
+            tbody.innerHTML = commentsData.map(comment => {
+                const statusMap = {
+                    pending: { text: '待审核', class: 'warning' },
+                    approved: { text: '已通过', class: 'success' },
+                    rejected: { text: '已拒绝', class: 'danger' }
+                };
+                const status = statusMap[comment.status];
+
+                let actions = '';
+                if (comment.status === 'pending') {
+                    actions = `
+                        <button class="btn btn-sm btn-approve" onclick="approveComment(${comment.id})">通过</button>
+                        <button class="btn btn-sm btn-reject" onclick="rejectComment(${comment.id})">拒绝</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteComment(${comment.id})">删除</button>
+                    `;
+                } else {
+                    actions = `
+                        <button class="btn btn-sm btn-delete" onclick="deleteComment(${comment.id})">删除</button>
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td><div class="text-truncate">${comment.content}</div></td>
+                        <td>
+                            <div class="author-cell">
+                                <div class="author-avatar">${comment.author.charAt(0)}</div>
+                                <span class="author-name">${comment.author}</span>
+                            </div>
+                        </td>
+                        <td><a href="#" class="related-qa">${comment.relatedQa}</a></td>
+                        <td><span class="time-cell">${comment.time}</span></td>
+                        <td><span class="status-badge ${status.class}">${status.text}</span></td>
+                        <td><div class="actions-cell">${actions}</div></td>
+                    </tr>
+                `;
+            }).join('');
+
+            countEl.textContent = `${commentsData.length} 条记录`;
+        }
+
+        // 渲染反馈表格
+        function renderFeedback() {
+            const tbody = document.getElementById('feedback-table');
+            const countEl = document.getElementById('feedback-count');
+
+            tbody.innerHTML = feedbackData.map(feedback => {
+                const typeMap = {
+                    suggestion: { text: '建议', class: 'suggestion' },
+                    bug: { text: '问题', class: 'bug' },
+                    question: { text: '咨询', class: 'question' },
+                    praise: { text: '表扬', class: 'praise' }
+                };
+                const type = typeMap[feedback.type];
+
+                const statusMap = {
+                    pending: { text: '待处理', class: 'warning' },
+                    processing: { text: '处理中', class: 'info' },
+                    resolved: { text: '已解决', class: 'success' }
+                };
+                const status = statusMap[feedback.status];
+
+                let actions = '';
+                if (feedback.status === 'pending') {
+                    actions = `
+                        <button class="btn btn-sm btn-process" onclick="processFeedback(${feedback.id})">标记处理中</button>
+                    `;
+                } else if (feedback.status === 'processing') {
+                    actions = `
+                        <button class="btn btn-sm btn-resolve" onclick="resolveFeedback(${feedback.id})">标记已解决</button>
+                    `;
+                } else {
+                    actions = `<span style="color: var(--gray-400); font-size: 12px;">-</span>`;
+                }
+
+                return `
+                    <tr>
+                        <td><div class="text-truncate">${feedback.content}</div></td>
+                        <td><span class="type-badge ${type.class}">${type.text}</span></td>
+                        <td>
+                            <div class="author-cell">
+                                <div class="author-avatar">${feedback.submitter.charAt(0)}</div>
+                                <span class="author-name">${feedback.submitter}</span>
+                            </div>
+                        </td>
+                        <td><span class="time-cell">${feedback.time}</span></td>
+                        <td><span class="status-badge ${status.class}">${status.text}</span></td>
+                        <td><div class="actions-cell">${actions}</div></td>
+                    </tr>
+                `;
+            }).join('');
+
+            countEl.textContent = `${feedbackData.length} 条记录`;
+        }
+
+        // 评论操作函数
+        function approveComment(id) {
+            const comment = commentsData.find(c => c.id === id);
+            if (comment) {
+                comment.status = 'approved';
+                renderComments();
+                showToast('评论已通过审核');
+            }
+        }
+
+        function rejectComment(id) {
+            const comment = commentsData.find(c => c.id === id);
+            if (comment) {
+                comment.status = 'rejected';
+                renderComments();
+                showToast('评论已拒绝');
+            }
+        }
+
+        function deleteComment(id) {
+            if (confirm('确定要删除该评论吗？')) {
+                const index = commentsData.findIndex(c => c.id === id);
+                if (index > -1) {
+                    commentsData.splice(index, 1);
+                    renderComments();
+                    showToast('评论已删除');
+                }
+            }
+        }
+
+        // 反馈操作函数
+        function processFeedback(id) {
+            const feedback = feedbackData.find(f => f.id === id);
+            if (feedback) {
+                feedback.status = 'processing';
+                renderFeedback();
+                showToast('已标记为处理中');
+            }
+        }
+
+        function resolveFeedback(id) {
+            const feedback = feedbackData.find(f => f.id === id);
+            if (feedback) {
+                feedback.status = 'resolved';
+                renderFeedback();
+                showToast('已标记为已解决');
+            }
+        }
+
+        // 选项卡切换
+        document.getElementById('reviewTabs').addEventListener('click', function(e) {
+            if (e.target.classList.contains('filter-tab')) {
+                // 更新选项卡状态
+                document.querySelectorAll('#reviewTabs .filter-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                e.target.classList.add('active');
+
+                // 切换内容显示
+                const tabName = e.target.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            }
+        });
+
+        // 初始化渲染
+        renderComments();
+        renderFeedback();
+        initScrollAnimations();
+    </script>
+</body>
+</html>

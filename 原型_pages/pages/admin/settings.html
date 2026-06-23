@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置 - 管理后台</title>
+    <link rel="stylesheet" href="../common.css">
+    <style>
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-5);
+            margin-bottom: var(--space-5);
+        }
+
+        .settings-section {
+            background: var(--color-bg-card);
+            border-radius: var(--radius);
+            padding: var(--space-6);
+            border: 1px solid var(--color-border);
+            transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .settings-section:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .settings-section.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: var(--space-5);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .section-icon svg { width: 18px; height: 18px; }
+        .section-icon.blue { background: var(--pale-blue-bg); color: var(--pale-blue-text); }
+        .section-icon.green { background: var(--pale-green-bg); color: var(--pale-green-text); }
+        .section-icon.orange { background: var(--pale-yellow-bg); color: var(--pale-yellow-text); }
+        .section-icon.purple { background: var(--pale-blue-bg); color: var(--pale-blue-text); }
+
+        .section-header h3 {
+            font-family: var(--font-serif);
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--color-text);
+            letter-spacing: -0.01em;
+        }
+
+        .section-header p {
+            font-size: var(--text-sm);
+            color: var(--gray-400);
+            margin-left: auto;
+        }
+
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-group:last-child { margin-bottom: 0; }
+
+        .form-group label {
+            display: block;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--gray-600);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-size: var(--text-base);
+            font-family: inherit;
+            color: var(--color-text);
+            background: var(--color-bg-card);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .form-hint {
+            font-size: var(--text-xs);
+            color: var(--gray-400);
+            margin-top: 5px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+        }
+
+        /* Logo upload */
+        .logo-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-5);
+        }
+
+        .logo-preview {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius);
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .logo-upload-area {
+            width: 72px;
+            height: 72px;
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--gray-50);
+        }
+
+        .logo-upload-area:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .logo-upload-area svg { width: 20px; height: 20px; color: var(--gray-400); }
+        .logo-upload-area:hover svg { color: var(--primary); }
+        .logo-upload-area span { font-size: 10px; color: var(--gray-400); }
+        .logo-upload-area:hover span { color: var(--primary); }
+
+        .logo-hint {
+            font-size: var(--text-xs);
+            color: var(--gray-400);
+            line-height: 1.5;
+        }
+
+        /* Toggle */
+        .toggle-list { display: flex; flex-direction: column; gap: 0; }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .toggle-row:last-child { border-bottom: none; }
+
+        .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+
+        .toggle-label {
+            font-size: var(--text-base);
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .toggle-desc {
+            font-size: var(--text-xs);
+            color: var(--gray-400);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: var(--gray-300);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.25s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+        /* Action bar */
+        .settings-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: var(--space-3);
+            padding-top: var(--space-5);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: var(--radius-sm);
+            font-size: var(--text-base);
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--gray-200);
+            background: var(--color-bg-card);
+            color: var(--gray-600);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover { background: var(--gray-50); }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        @media (max-width: 768px) {
+            .settings-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app"></div>
+    <script src="../common.js"></script>
+    <script>
+        renderSidebar('admin-settings');
+
+        const app = document.querySelector('.app');
+        const main = document.createElement('div');
+        main.className = 'main';
+        main.innerHTML = `
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2>系统设置</h2>
+                </div>
+                <div class="topbar-right">
+                    <button title="通知">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </button>
+                    <div class="avatar">管</div>
+                </div>
+            </header>
+            <div class="content-area">
+                <div class="settings-grid">
+
+                    <!-- 基础信息 -->
+                    <div class="settings-section stagger-item">
+                        <div class="section-header">
+                            <div class="section-icon blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                            </div>
+                            <h3>基础信息</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>系统名称</label>
+                            <input type="text" class="form-control" id="systemName" value="校务问答机器人">
+                        </div>
+                        <div class="form-group">
+                            <label>联系方式</label>
+                            <input type="text" class="form-control" id="contactInfo" value="400-800-1234 / service@school.edu.cn">
+                        </div>
+                        <div class="form-group">
+                            <label>系统 Logo</label>
+                            <div class="logo-row">
+                                <div class="logo-preview" id="logoPreview"><svg viewBox="0 0 24 24" fill="none" style="width:32px;height:32px;"><path d="M12 4L2 9.5 12 14l10-4.5L12 4z" fill="white" opacity="0.95"/><path d="M5 11.5v5c0 1.5 3.13 3 7 3s7-1.5 7-3v-5l-7 3.5-7-3.5z" fill="white" opacity="0.7"/><path d="M20 10v7" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/><circle cx="20" cy="17.5" r="1" fill="white" opacity="0.6"/></svg></div>
+                                <div class="logo-upload-area" id="logoUpload">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <span>上传</span>
+                                </div>
+                                <span class="logo-hint">PNG / JPG<br>建议 200x200px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 默认回复 -->
+                    <div class="settings-section stagger-item">
+                        <div class="section-header">
+                            <div class="section-icon green">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                            </div>
+                            <h3>默认回复</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>回复内容</label>
+                            <textarea class="form-control" id="defaultReply" rows="4">抱歉，我暂时无法回答您的问题。您可以尝试换个关键词提问，或联系学校相关部门获取帮助。</textarea>
+                            <div class="form-hint">当用户输入无法匹配到已有知识库关键词时，系统将发送此默认回复。</div>
+                        </div>
+                    </div>
+
+                    <!-- 热搜配置 -->
+                    <div class="settings-section stagger-item">
+                        <div class="section-header">
+                            <div class="section-icon orange">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            </div>
+                            <h3>热搜配置</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>热搜显示条数</label>
+                            <select class="form-control" id="hotCount">
+                                <option value="3">3 条</option>
+                                <option value="5" selected>5 条</option>
+                                <option value="8">8 条</option>
+                                <option value="10">10 条</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>统计时间范围</label>
+                            <select class="form-control" id="hotTimeRange">
+                                <option value="1">最近 1 天</option>
+                                <option value="3">最近 3 天</option>
+                                <option value="7" selected>最近 7 天</option>
+                                <option value="30">最近 30 天</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 通知设置 -->
+                    <div class="settings-section stagger-item">
+                        <div class="section-header">
+                            <div class="section-icon purple">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                            </div>
+                            <h3>通知设置</h3>
+                        </div>
+                        <div class="toggle-list">
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span class="toggle-label">评论通知</span>
+                                    <span class="toggle-desc">新评论时发送通知给管理员</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="notifyComment" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span class="toggle-label">反馈通知</span>
+                                    <span class="toggle-desc">新用户反馈时发送通知给管理员</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="notifyFeedback" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 操作栏 -->
+                <div class="settings-actions stagger-item">
+                    <button class="btn" onclick="handleReset()">重置默认</button>
+                    <button class="btn btn-primary" onclick="handleSave()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        保存设置
+                    </button>
+                </div>
+
+            </div>
+        `;
+        app.appendChild(main);
+
+        // Logo upload
+        document.getElementById('logoUpload').addEventListener('click', function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/png,image/jpeg';
+            input.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        document.getElementById('logoPreview').innerHTML =
+                            '<img src="' + ev.target.result + '" style="width:100%;height:100%;object-fit:contain;border-radius:8px;" alt="Logo">';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            input.click();
+        });
+
+        function handleSave() {
+            showToast('保存成功');
+        }
+
+        function handleReset() {
+            document.getElementById('systemName').value = '校务问答机器人';
+            document.getElementById('contactInfo').value = '400-800-1234 / service@school.edu.cn';
+            document.getElementById('defaultReply').value = '抱歉，我暂时无法回答您的问题。您可以尝试换个关键词提问，或联系学校相关部门获取帮助。';
+            document.getElementById('hotCount').value = '5';
+            document.getElementById('hotTimeRange').value = '7';
+            document.getElementById('notifyComment').checked = true;
+            document.getElementById('notifyFeedback').checked = true;
+            document.getElementById('logoPreview').innerHTML = '<svg viewBox="0 0 24 24" fill="none" style="width:32px;height:32px;"><path d="M12 4L2 9.5 12 14l10-4.5L12 4z" fill="white" opacity="0.95"/><path d="M5 11.5v5c0 1.5 3.13 3 7 3s7-1.5 7-3v-5l-7 3.5-7-3.5z" fill="white" opacity="0.7"/><path d="M20 10v7" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/><circle cx="20" cy="17.5" r="1" fill="white" opacity="0.6"/></svg>';
+            showToast('已重置为默认设置');
+        }
+        initScrollAnimations();
+    </script>
+</body>
+</html>
